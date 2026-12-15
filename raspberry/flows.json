@@ -1,0 +1,454 @@
+[
+  {
+    "id": "d06125bea8b69b46",
+    "type": "tab",
+    "label": "Affichage Local",
+    "disabled": false,
+    "info": "",
+    "env": []
+  },
+  {
+    "id": "f1359fb310f6cc31",
+    "type": "ui-base",
+    "name": "My Dashboard",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "headerContent": "none",
+    "navigationStyle": "none",
+    "titleBarStyle": "default",
+    "showReconnectNotification": true,
+    "notificationDisplayTime": 1,
+    "showDisconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "7b8fa89add770af5",
+    "type": "ui-theme",
+    "name": "Default Theme",
+    "colors": {
+      "surface": "#0b0f0d",
+      "primary": "#19c37d",
+      "bgPage": "#050807",
+      "groupBg": "#0d1411",
+      "groupOutline": "#1f3a2d"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "14px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "81019b3bae725138",
+    "type": "serial-port",
+    "name": "ttyACM0",
+    "serialport": "/dev/ttyACM0",
+    "serialbaud": "115200",
+    "databits": 8,
+    "parity": "none",
+    "stopbits": 1,
+    "waitfor": "",
+    "dtr": "none",
+    "rts": "none",
+    "cts": "none",
+    "dsr": "none",
+    "newline": "\\n",
+    "bin": "false",
+    "out": "char",
+    "addchar": "\\n",
+    "responsetimeout": 10000
+  },
+  {
+    "id": "a01a734209a9486d",
+    "type": "ui-page",
+    "name": "LoRaPulse",
+    "ui": "f1359fb310f6cc31",
+    "path": "/page1",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "7b8fa89add770af5",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": true,
+    "disabled": false
+  },
+  {
+    "id": "b6368050ae4118fd",
+    "type": "ui-group",
+    "name": "Holter",
+    "page": "a01a734209a9486d",
+    "width": "12",
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "7027da6459c89aef",
+    "type": "sqlitedb",
+    "db": "__LORAPULSE_DB_PATH__",
+    "mode": "RW"
+  },
+  {
+    "id": "0dda439b7b21c8db",
+    "type": "serial in",
+    "z": "d06125bea8b69b46",
+    "name": "ttyACM0",
+    "serial": "81019b3bae725138",
+    "x": 300,
+    "y": 320,
+    "wires": [
+      [
+        "edeca1f53deacae6"
+      ]
+    ]
+  },
+  {
+    "id": "edeca1f53deacae6",
+    "type": "function",
+    "z": "d06125bea8b69b46",
+    "name": "Parser ECG",
+    "func": "let texte = String(msg.payload).trim();\n\nlet match = texte.match(/^(\\d+),([0-2])$/);\n\nif (!match) {\n    return null;\n}\n\nmsg.payload = {\n    bpm: Number(match[1]) / 10,\n    alerte: Number(match[2]),\n    timestamp: Date.now()\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 550,
+    "y": 260,
+    "wires": [
+      [
+        "5f3b64e827d1d26d",
+        "5eed77946e1c35ce"
+      ]
+    ]
+  },
+  {
+    "id": "5f3b64e827d1d26d",
+    "type": "ui-template",
+    "z": "d06125bea8b69b46",
+    "group": "b6368050ae4118fd",
+    "page": "",
+    "ui": "",
+    "name": "Affichage Holter",
+    "order": 1,
+    "width": "6",
+    "height": "11",
+    "head": "",
+    "format": "<template>\n  <div class=\"holter-card\" :class=\"levelClass\">\n\n    <div class=\"hc-title\">Holter ECG</div>\n\n    <!-- COEUR ET BPM -->\n    <div class=\"hc-heart-wrap\">\n\n      <div\n        :key=\"beatCount\"\n        class=\"hc-heart\"\n        :class=\"{ pulse: signalActif }\"\n      >\n\n        <svg\n          class=\"hc-heart-svg\"\n          viewBox=\"0 0 320 300\"\n          xmlns=\"http://www.w3.org/2000/svg\"\n        >\n\n          <defs>\n\n            <linearGradient\n              id=\"holterHeartGradient\"\n              x1=\"0%\"\n              y1=\"0%\"\n              x2=\"100%\"\n              y2=\"100%\"\n            >\n              <stop\n                offset=\"0%\"\n                stop-color=\"var(--heart-light)\"\n              />\n\n              <stop\n                offset=\"100%\"\n                stop-color=\"var(--heart-dark)\"\n              />\n            </linearGradient>\n\n          </defs>\n\n          <!-- Forme principale du coeur -->\n\n          <path\n            d=\"\n              M160 278\n              C135 254 18 178 18 91\n              C18 10 110 -8 160 60\n              C210 -8 302 10 302 91\n              C302 178 185 254 160 278\n              Z\n            \"\n            fill=\"url(#holterHeartGradient)\"\n            stroke=\"var(--heart-color)\"\n            stroke-width=\"2.5\"\n          />\n\n          <!-- Ligne ECG décorative -->\n\n          <path\n            d=\"\n              M65 192\n              H112\n              L126 178\n              L140 206\n              L157 165\n              L174 192\n              H255\n            \"\n            fill=\"none\"\n            stroke=\"white\"\n            stroke-width=\"3\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            opacity=\"0.35\"\n          />\n\n        </svg>\n\n        <!-- BPM AU CENTRE -->\n\n        <div class=\"hc-heart-content\">\n\n          <div class=\"hc-bpm\">\n            {{ bpmDisplay }}\n          </div>\n\n          <div class=\"hc-unit\">\n            BPM\n          </div>\n\n        </div>\n\n      </div>\n\n    </div>\n\n    <!-- ETAT -->\n\n    <div class=\"hc-state\">\n      <span class=\"hc-status-dot\"></span>\n      {{ stateText }}\n    </div>\n\n    <!-- DERNIERE MESURE -->\n\n    <div class=\"hc-last\">\n      Dernière mesure : {{ lastTime }}\n    </div>\n\n  </div>\n</template>\n\n\n<script>\nexport default {\n\n  data() {\n    return {\n      bpm: 0,\n      alerte: 0,\n\n      lastTime: \"--:--:--\",\n\n      signalActif: false,\n\n      beatCount: 0,\n\n      signalTimer: null\n    };\n  },\n\n  computed: {\n\n    bpmDisplay() {\n\n      if (!this.signalActif) {\n        return \"--\";\n      }\n\n      return Number(this.bpm).toFixed(0);\n    },\n\n    stateText() {\n\n      if (!this.signalActif) {\n        return \"Signal perdu\";\n      }\n\n      if (this.alerte === 1) {\n        return \"Alerte haute\";\n      }\n\n      if (this.alerte === 2) {\n        return \"Alerte basse\";\n      }\n\n      return \"État normal\";\n    },\n\n    levelClass() {\n\n      if (!this.signalActif) {\n        return \"offline\";\n      }\n\n      if (this.alerte === 1) {\n        return \"high\";\n      }\n\n      if (this.alerte === 2) {\n        return \"low\";\n      }\n\n      return \"normal\";\n    }\n\n  },\n\n  watch: {\n\n    msg: {\n\n      immediate: true,\n      deep: true,\n\n      handler(msg) {\n\n        if (!msg || !msg.payload) {\n          return;\n        }\n\n        const p = msg.payload;\n\n        const bpm = Number(p.bpm);\n        const alerte = Number(p.alerte);\n\n        if (!Number.isFinite(bpm) || bpm <= 0) {\n          return;\n        }\n\n        this.bpm = bpm;\n\n        this.alerte =\n          [0, 1, 2].includes(alerte) ? alerte : 0;\n\n        this.signalActif = true;\n\n        this.lastTime = new Date(\n          p.timestamp || Date.now()\n        ).toLocaleTimeString(\"fr-FR\");\n\n        // Nouveau battement :\n        // redémarrage de l'animation SVG\n\n        this.beatCount++;\n\n        // Surveillance de la connexion Arduino\n\n        clearTimeout(this.signalTimer);\n\n        this.signalTimer = setTimeout(() => {\n\n          this.signalActif = false;\n\n        }, 5000);\n\n      }\n\n    }\n\n  },\n\n  beforeUnmount() {\n\n    clearTimeout(this.signalTimer);\n\n  }\n\n};\n</script>\n\n\n<style>\n\n/* ===================================================\n   CARTE PRINCIPALE\n   =================================================== */\n\n.holter-card {\n\n  --heart-color: #19C37D;\n  --heart-light: #27DF94;\n  --heart-dark: #087044;\n  --heart-glow: rgba(25, 195, 125, 0.30);\n\n  box-sizing: border-box;\n\n  width: 100%;\n  height: 100%;\n\n  min-height: 520px;\n\n  display: flex;\n  flex-direction: column;\n\n  align-items: center;\n  justify-content: center;\n\n  gap: 20px;\n\n  padding: 28px 20px;\n\n  border-radius: 26px;\n\n  background:\n    radial-gradient(\n      ellipse at top,\n      rgba(27, 43, 34, 0.55),\n      rgba(8, 12, 10, 0.96)\n    );\n\n  border: 1px solid var(--heart-glow);\n\n  color: #e8fff1;\n\n  box-shadow:\n    inset 0 1px 0 rgba(255,255,255,0.03),\n    0 20px 40px rgba(0,0,0,0.35);\n\n  transition:\n    border-color 0.3s,\n    box-shadow 0.3s;\n}\n\n\n/* ===================================================\n   COULEURS DES ALERTES\n   =================================================== */\n\n.holter-card.high {\n\n  --heart-color: #FF5252;\n  --heart-light: #FF7777;\n  --heart-dark: #9E1717;\n  --heart-glow: rgba(255, 82, 82, 0.35);\n\n}\n\n.holter-card.low {\n\n  --heart-color: #FFB74D;\n  --heart-light: #FFD080;\n  --heart-dark: #A85A10;\n  --heart-glow: rgba(255, 183, 77, 0.35);\n\n}\n\n.holter-card.offline {\n\n  --heart-color: #64748B;\n  --heart-light: #64748B;\n  --heart-dark: #263340;\n  --heart-glow: rgba(100, 116, 139, 0.20);\n\n}\n\n\n/* ===================================================\n   TITRE\n   =================================================== */\n\n.hc-title {\n\n  font-size: 40px;\n\n  font-weight: 900;\n\n  letter-spacing: 0.5px;\n\n  color: #caffde;\n\n}\n\n\n/* ===================================================\n   CONTENEUR DU COEUR\n   =================================================== */\n\n.hc-heart-wrap {\n\n  width: 100%;\n\n  display: flex;\n\n  justify-content: center;\n\n  align-items: center;\n\n  padding: 18px 0;\n\n}\n\n.hc-heart {\n\n  position: relative;\n\n  width: min(80%, 350px);\n\n  aspect-ratio: 320 / 300;\n\n  transform-origin: center center;\n\n}\n\n.hc-heart-svg {\n\n  width: 100%;\n\n  height: 100%;\n\n  display: block;\n\n  overflow: visible;\n\n  filter:\n    drop-shadow(\n      0 0 18px var(--heart-glow)\n    )\n    drop-shadow(\n      0 8px 18px rgba(0,0,0,0.35)\n    );\n\n}\n\n\n/* ===================================================\n   BPM AU CENTRE DU COEUR\n   =================================================== */\n\n.hc-heart-content {\n\n  position: absolute;\n\n  top: 43%;\n\n  left: 50%;\n\n  transform: translate(-50%, -50%);\n\n  display: flex;\n\n  flex-direction: column;\n\n  align-items: center;\n\n  justify-content: center;\n\n  width: 100%;\n\n}\n\n.hc-bpm {\n\n  font-size: clamp(56px, 6vw, 100px);\n\n  font-weight: 900;\n\n  line-height: 1;\n\n  color: #ffffff;\n\n  letter-spacing: -3px;\n\n  font-variant-numeric: tabular-nums;\n\n  text-shadow:\n    0 3px 12px rgba(0,0,0,0.25);\n\n}\n\n.hc-unit {\n\n  margin-top: 6px;\n\n  font-size: 23px;\n\n  font-weight: 700;\n\n  letter-spacing: 4px;\n\n  color: rgba(255,255,255,0.85);\n\n}\n\n\n/* ===================================================\n   ANIMATION DU BATTEMENT\n   =================================================== */\n\n.hc-heart.pulse {\n\n  animation:\n    holter-heartbeat 0.40s ease-out;\n\n}\n\n@keyframes holter-heartbeat {\n\n  0% {\n    transform: scale(1);\n  }\n\n  20% {\n    transform: scale(1.09);\n  }\n\n  40% {\n    transform: scale(1);\n  }\n\n  60% {\n    transform: scale(1.045);\n  }\n\n  100% {\n    transform: scale(1);\n  }\n\n}\n\n\n/* ===================================================\n   ETAT DU PATIENT\n   =================================================== */\n\n.hc-state {\n\n  display: flex;\n\n  align-items: center;\n\n  justify-content: center;\n\n  gap: 12px;\n\n  font-size: 32px;\n\n  font-weight: 800;\n\n  color: var(--heart-color);\n\n}\n\n.hc-status-dot {\n\n  width: 11px;\n\n  height: 11px;\n\n  border-radius: 50%;\n\n  background: var(--heart-color);\n\n  box-shadow:\n    0 0 12px var(--heart-glow);\n\n}\n\n\n/* ===================================================\n   DERNIERE MESURE\n   =================================================== */\n\n.hc-last {\n\n  margin-top: 8px;\n\n  font-size: 18px;\n\n  color: #8ea899;\n\n  text-align: center;\n\n}\n\n\n/* ===================================================\n   ADAPTATION AUX PETITS ECRANS\n   =================================================== */\n\n@media (max-width: 900px) {\n\n  .holter-card {\n\n    min-height: 400px;\n\n    gap: 14px;\n\n    padding: 20px 14px;\n\n  }\n\n  .hc-title {\n\n    font-size: 28px;\n\n  }\n\n  .hc-heart {\n\n    width: min(85%, 280px);\n\n  }\n\n  .hc-state {\n\n    font-size: 24px;\n\n  }\n\n  .hc-unit {\n\n    font-size: 18px;\n\n  }\n\n  .hc-last {\n\n    font-size: 14px;\n\n  }\n\n}\n\n</style>",
+    "storeOutMessages": true,
+    "passthru": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 820,
+    "y": 260,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "5eed77946e1c35ce",
+    "type": "function",
+    "z": "d06125bea8b69b46",
+    "name": "Moyenne 1 minute",
+    "func": "let bpm = Number(msg.payload.bpm);\nlet alerte = Number(msg.payload.alerte);\n\nif (!Number.isFinite(bpm) || bpm <= 0) {\n    return null;\n}\n\nlet maintenant = Date.now();\n\nlet stats = context.get(\"stats\") || {\n    somme: 0,\n    nombre: 0,\n    alerteMax: 0,\n    debut: maintenant\n};\n\n// Accumulation des mesures\nstats.somme += bpm;\nstats.nombre++;\n\n// Priorité des alertes\n// Haute > Basse > Normale\nif (alerte === 1) {\n    stats.alerteMax = 1;\n}\nelse if (\n    alerte === 2 &&\n    stats.alerteMax === 0\n) {\n    stats.alerteMax = 2;\n}\n\n// Attendre une minute\nif (maintenant - stats.debut < 60000) {\n    context.set(\"stats\", stats);\n    return null;\n}\n\n// Calcul de la moyenne\nlet moyenne = Math.round(\n    (stats.somme / stats.nombre) * 10\n) / 10;\n\n// Données de la mesure\nmsg.payload = {\n    timestamp: maintenant,\n    bpm: moyenne,\n    alerte: stats.alerteMax\n};\n\n// Paramètres SQLite\nmsg.params = {\n    $timestamp: msg.payload.timestamp,\n    $bpm: msg.payload.bpm,\n    $alerte: msg.payload.alerte\n};\n\n// Réinitialisation\ncontext.set(\"stats\", {\n    somme: 0,\n    nombre: 0,\n    alerteMax: 0,\n    debut: maintenant\n});\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 810,
+    "y": 340,
+    "wires": [
+      [
+        "165eaccf80f21e53"
+      ]
+    ]
+  },
+  {
+    "id": "fc483d19c65c0bcd",
+    "type": "function",
+    "z": "d06125bea8b69b46",
+    "name": "Préparation chart",
+    "func": "let historique = msg.payload || [];\n\nmsg.topic = \"BPM\";\n\nmsg.payload = historique.map(m => ({\n    x: Number(m.timestamp),\n    y: Number(m.bpm)\n}));\n\nmsg.action = \"replace\";\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 830,
+    "y": 660,
+    "wires": [
+      [
+        "0a3e4b44e6e15735"
+      ]
+    ]
+  },
+  {
+    "id": "0a3e4b44e6e15735",
+    "type": "ui-chart",
+    "z": "d06125bea8b69b46",
+    "group": "b6368050ae4118fd",
+    "name": "Historique 24H",
+    "label": "Historique des 24 dernières heures",
+    "order": 2,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "x",
+    "xAxisPropertyType": "property",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "",
+    "yAxisProperty": "y",
+    "yAxisPropertyType": "property",
+    "ymin": "30",
+    "ymax": "180",
+    "bins": 10,
+    "action": "replace",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 4,
+    "showLegend": false,
+    "removeOlder": "24",
+    "removeOlderUnit": "86400",
+    "removeOlderPoints": "1440",
+    "colors": [
+      "#19c37d",
+      "#ff0000",
+      "#ff7f0e",
+      "#2ca02c",
+      "#a347e1",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 8,
+    "className": "",
+    "interpolation": "linear",
+    "x": 860,
+    "y": 740,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "165eaccf80f21e53",
+    "type": "sqlite",
+    "z": "d06125bea8b69b46",
+    "mydb": "7027da6459c89aef",
+    "sqlquery": "prepared",
+    "sql": "INSERT OR REPLACE INTO mesures\n(timestamp, bpm, alerte)\nVALUES ($timestamp, $bpm, $alerte);",
+    "name": "SQLite - Écriture",
+    "x": 820,
+    "y": 420,
+    "wires": [
+      [
+        "08f9467aba8fdee7"
+      ]
+    ]
+  },
+  {
+    "id": "08f9467aba8fdee7",
+    "type": "function",
+    "z": "d06125bea8b69b46",
+    "name": "Requête historique 24h",
+    "func": "let limite = Date.now() - 86400000;\n\nmsg.params = {\n    $limite: limite\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 850,
+    "y": 480,
+    "wires": [
+      [
+        "69cb91fd73ab3aca"
+      ]
+    ]
+  },
+  {
+    "id": "69cb91fd73ab3aca",
+    "type": "sqlite",
+    "z": "d06125bea8b69b46",
+    "mydb": "7027da6459c89aef",
+    "sqlquery": "prepared",
+    "sql": "SELECT timestamp, bpm, alerte\nFROM mesures\nWHERE timestamp >= $limite\nORDER BY timestamp ASC;",
+    "name": "SQLite - Lecture",
+    "x": 840,
+    "y": 560,
+    "wires": [
+      [
+        "fc483d19c65c0bcd"
+      ]
+    ]
+  },
+  {
+    "id": "da88c98d7d74c110",
+    "type": "inject",
+    "z": "d06125bea8b69b46",
+    "name": "Chargement historique",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 540,
+    "y": 500,
+    "wires": [
+      [
+        "08f9467aba8fdee7"
+      ]
+    ]
+  },
+  {
+    "id": "2152cb1c248b1d81",
+    "type": "inject",
+    "z": "d06125bea8b69b46",
+    "name": "Nettoyage périodique",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "3600",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "5",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 400,
+    "y": 640,
+    "wires": [
+      [
+        "b0636d41134234e2"
+      ]
+    ]
+  },
+  {
+    "id": "b0636d41134234e2",
+    "type": "function",
+    "z": "d06125bea8b69b46",
+    "name": "Suppression anciennes mesures",
+    "func": "msg.params = {\n    $limite: Date.now() - 86400000\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 410,
+    "y": 700,
+    "wires": [
+      [
+        "a96e8f9237a9d418"
+      ]
+    ]
+  },
+  {
+    "id": "a96e8f9237a9d418",
+    "type": "sqlite",
+    "z": "d06125bea8b69b46",
+    "mydb": "7027da6459c89aef",
+    "sqlquery": "prepared",
+    "sql": "DELETE FROM mesures\nWHERE timestamp < $limite;",
+    "name": "SQLite - Nettoyage",
+    "x": 410,
+    "y": 780,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "8461a5f95695c86f",
+    "type": "ui-template",
+    "z": "d06125bea8b69b46",
+    "group": "",
+    "page": "",
+    "ui": "f1359fb310f6cc31",
+    "name": "Entête LoRaPulse",
+    "order": 0,
+    "width": 0,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n\n    <Teleport\n        v-if=\"headerReady\"\n        to=\"#app-bar-title\"\n    >\n\n        <div class=\"lp-local-header\">\n            LoRaPulse\n        </div>\n\n    </Teleport>\n\n</template>\n\n<script>\nexport default {\n\n    data() {\n        return {\n            headerReady: false,\n            observer: null,\n            refreshTimer: null\n        };\n    },\n\n    methods: {\n\n        refreshHeader() {\n\n            this.headerReady = Boolean(\n                document.querySelector(\"#app-bar-title\")\n            );\n\n        }\n\n    },\n\n    mounted() {\n\n        this.refreshHeader();\n\n        // Détecter la création du bandeau Dashboard 2\n\n        this.observer = new MutationObserver(() => {\n            this.refreshHeader();\n        });\n\n        this.observer.observe(document.body, {\n            childList: true,\n            subtree: true\n        });\n\n        // Vérification supplémentaire\n\n        this.refreshTimer = setInterval(() => {\n            this.refreshHeader();\n        }, 500);\n\n    },\n\n    beforeUnmount() {\n\n        if (this.observer) {\n            this.observer.disconnect();\n        }\n\n        clearInterval(this.refreshTimer);\n\n    }\n\n};\n</script>\n\n<style>\n\n#app-bar-title {\n    display: flex !important;\n    align-items: center !important;\n    justify-content: center !important;\n    flex: 1 !important;\n    margin: 0 !important;\n    overflow: visible !important;\n}\n\n/* Masquer le titre original uniquement\n   lorsque notre titre est disponible */\n\n#app-bar-title:has(.lp-local-header)\n    > :not(.lp-local-header) {\n\n    display: none !important;\n\n}\n\n/* Logo LoRaPulse */\n\n.lp-local-header {\n\n    display: flex;\n    align-items: center;\n    justify-content: center;\n\n    width: 100%;\n\n    color: #19C37D;\n\n    font-size: 30px;\n    font-weight: 900;\n    letter-spacing: 1px;\n\n    line-height: 1.2;\n    white-space: nowrap;\n\n}\n\n@media (max-width: 700px) {\n\n    .lp-local-header {\n        font-size: 24px;\n    }\n\n}\n\n</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "widget:ui",
+    "className": "",
+    "x": 390,
+    "y": 420,
+    "wires": [
+      []
+    ]
+  }
+]

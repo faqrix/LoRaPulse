@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS mesures (
+    timestamp INTEGER PRIMARY KEY,
+    bpm REAL NOT NULL,
+    alerte INTEGER NOT NULL DEFAULT 0
+);

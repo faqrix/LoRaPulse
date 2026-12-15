@@ -1,0 +1,12 @@
+{
+  "name": "lorapulse-raspberry",
+  "description": "LoRaPulse - Interface locale du Holter",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@flowfuse/node-red-dashboard": "~1.31.0",
+    "node-red-node-serialport": "^2.0.3",
+    "node-red-node-sqlite": "^2.0.1",
+    "bcryptjs": "^3.0.3"
+  }
+}

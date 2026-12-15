@@ -1,0 +1,51 @@
+# Node-RED / Node.js
+node_modules/
+flows_cred.json
+.config.*
+.sessions.json
+*.backup
+environment
+
+# Secrets
+.env
+.env.*
+!.env.example
+secrets.h
+dashboard-users.json
+settings.js
+*.pem
+*.key
+
+# Database
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Arduino
+*.hex
+*.elf
+*.bin
+build/
+
+# Archives / backups
+*.img
+*.iso
+*.zip
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local runtime
+.runtime/
+settings-review*.js

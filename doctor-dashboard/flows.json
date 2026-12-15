@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "05a820989e521070",
+    "type": "tab",
+    "label": "Accès Médecin",
+    "disabled": false,
+    "info": "",
+    "env": []
+  },
+  {
+    "id": "c50833bd5072bd58",
+    "type": "tab",
+    "label": "Acquisition LoRaWAN",
+    "disabled": false,
+    "info": "",
+    "env": []
+  },
+  {
+    "id": "bf8b90940e2845c6",
+    "type": "tab",
+    "label": "Administration",
+    "disabled": false,
+    "info": "",
+    "env": []
+  },
+  {
+    "id": "ff76f37f6c83e85f",
+    "type": "mqtt-broker",
+    "name": "TTN MQTT (à configurer)",
+    "broker": "eu1.cloud.thethings.network",
+    "port": 8883,
+    "clientid": "",
+    "autoConnect": false,
+    "usetls": true,
+    "protocolVersion": 4,
+    "keepalive": 60,
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": "",
+    "tls": ""
+  },
+  {
+    "id": "9f1dd8594eab1be6",
+    "type": "ui-base",
+    "name": "My Dashboard",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "headerContent": "none",
+    "navigationStyle": "none",
+    "titleBarStyle": "default",
+    "showReconnectNotification": true,
+    "notificationDisplayTime": 1,
+    "showDisconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "e3dbc448b99a60a6",
+    "type": "sqlitedb",
+    "db": "__LORAPULSE_DB_PATH__",
+    "mode": "RWC"
+  },
+  {
+    "id": "9a67dbb4870a107a",
+    "type": "ui-theme",
+    "name": "LoRaPulse Dark",
+    "colors": {
+      "surface": "#0b0f0d",
+      "primary": "#19c37d",
+      "bgPage": "#050807",
+      "groupBg": "#0d1411",
+      "groupOutline": "#1f3a2d"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "14px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "dd79bc512b0aa9a5",
+    "type": "ui-page",
+    "name": "Patient",
+    "ui": "9f1dd8594eab1be6",
+    "path": "/patient",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "9a67dbb4870a107a",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "false",
+    "disabled": "false"
+  },
+  {
+    "id": "c783a731235685f8",
+    "type": "ui-group",
+    "name": "Hoster",
+    "page": "dd79bc512b0aa9a5",
+    "width": "24",
+    "height": "2",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "573dd82d1ba9fb5d",
+    "type": "ui-page",
+    "name": "Patients",
+    "ui": "9f1dd8594eab1be6",
+    "path": "/patients",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "9a67dbb4870a107a",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 2,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "29fe89a90b8a429d",
+    "type": "ui-group",
+    "name": "Patients",
+    "page": "573dd82d1ba9fb5d",
+    "width": "12",
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "3c4f2b6a80ee9804",
+    "type": "ui-page",
+    "name": "Administration",
+    "ui": "9f1dd8594eab1be6",
+    "path": "/admin",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "9a67dbb4870a107a",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 3,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "e607f81d753ab9c2",
+    "type": "ui-group",
+    "name": "Administration",
+    "page": "3c4f2b6a80ee9804",
+    "width": "12",
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "d847e9aeaa23d974",
+    "type": "sqlite",
+    "z": "05a820989e521070",
+    "mydb": "e3dbc448b99a60a6",
+    "sqlquery": "msg.topic",
+    "sql": "",
+    "name": "Base Historique ",
+    "x": 1160,
+    "y": 680,
+    "wires": [
+      [
+        "0331946d4a2b8d13"
+      ]
+    ]
+  },
+  {
+    "id": "5ebcf4de65722694",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "Navigation",
+    "func": "// =====================================================\n// SESSION CLIENT\n// =====================================================\n\nconst socketId =\n    msg._client?.socketId;\n\n\nif (!socketId) {\n    return [null, null];\n}\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId];\n\n\nif (!session) {\n    return [null, null];\n}\n\n\nconst patientId =\n    session.patient_id;\n\n\nconst type =\n    session.periodeType || \"day\";\n\n\nconst date =\n    new Date(\n        session.dateReference ||\n        Date.now()\n    );\n\n\nif (\n    !patientId ||\n    !/^[a-zA-Z0-9._:-]+$/.test(patientId)\n) {\n    return [null, null];\n}\n\n\n// =====================================================\n// CALCUL DE LA PERIODE\n// =====================================================\n\nlet debut;\nlet fin;\nlet label;\n\n\n// -----------------------------------------------------\n// JOUR\n// -----------------------------------------------------\n\nif (type === \"day\") {\n\n    debut =\n        new Date(\n            date.getFullYear(),\n            date.getMonth(),\n            date.getDate()\n        );\n\n\n    fin =\n        new Date(debut);\n\n\n    fin.setDate(\n        fin.getDate() + 1\n    );\n\n\n    label =\n        debut.toLocaleDateString(\n            \"fr-FR\",\n            {\n                weekday: \"long\",\n                day: \"numeric\",\n                month: \"long\",\n                year: \"numeric\"\n            }\n        );\n}\n\n\n// -----------------------------------------------------\n// SEMAINE\n// -----------------------------------------------------\n\nelse if (type === \"week\") {\n\n    debut =\n        new Date(\n            date.getFullYear(),\n            date.getMonth(),\n            date.getDate()\n        );\n\n\n    let jour =\n        debut.getDay();\n\n\n    let decalage =\n        jour === 0\n            ? -6\n            : 1 - jour;\n\n\n    debut.setDate(\n        debut.getDate() +\n        decalage\n    );\n\n\n    fin =\n        new Date(debut);\n\n\n    fin.setDate(\n        fin.getDate() + 7\n    );\n\n\n    let dernierJour =\n        new Date(fin);\n\n\n    dernierJour.setDate(\n        dernierJour.getDate() - 1\n    );\n\n\n    label =\n        debut.toLocaleDateString(\n            \"fr-FR\",\n            {\n                day: \"numeric\",\n                month: \"short\"\n            }\n        )\n        +\n        \" - \"\n        +\n        dernierJour.toLocaleDateString(\n            \"fr-FR\",\n            {\n                day: \"numeric\",\n                month: \"short\",\n                year: \"numeric\"\n            }\n        );\n}\n\n\n// -----------------------------------------------------\n// MOIS\n// -----------------------------------------------------\n\nelse if (type === \"month\") {\n\n    debut =\n        new Date(\n            date.getFullYear(),\n            date.getMonth(),\n            1\n        );\n\n\n    fin =\n        new Date(\n            date.getFullYear(),\n            date.getMonth() + 1,\n            1\n        );\n\n\n    label =\n        debut.toLocaleDateString(\n            \"fr-FR\",\n            {\n                month: \"long\",\n                year: \"numeric\"\n            }\n        );\n}\n\n\n// -----------------------------------------------------\n// ANNEE\n// -----------------------------------------------------\n\nelse {\n\n    debut =\n        new Date(\n            date.getFullYear(),\n            0,\n            1\n        );\n\n\n    fin =\n        new Date(\n            date.getFullYear() + 1,\n            0,\n            1\n        );\n\n\n    label =\n        String(\n            date.getFullYear()\n        );\n}\n\n\n// =====================================================\n// TIMESTAMPS\n// =====================================================\n\nconst debutMs =\n    debut.getTime();\n\n\nconst finMs =\n    fin.getTime();\n\n\n// =====================================================\n// SQL\n// =====================================================\n\nlet bpmSQL;\nlet alertSQL;\n\n\n// =====================================================\n// JOUR\n// =====================================================\n\nif (type === \"day\") {\n\n    bpmSQL = `\n\n        SELECT\n            'bpm' AS type,\n            timestamp,\n            bpm,\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n    `;\n\n\n    alertSQL = `\n\n        SELECT\n            'alerte' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            NULL AS bpm,\n\n            SUM(\n                CASE\n                    WHEN alerte = 1\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_hautes,\n\n            SUM(\n                CASE\n                    WHEN alerte = 2\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m-%d %H',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n}\n\n\n// =====================================================\n// SEMAINE\n// =====================================================\n\nelse if (type === \"week\") {\n\n    bpmSQL = `\n\n        SELECT\n            'bpm' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            AVG(bpm)\n                AS bpm,\n\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            CAST(\n                timestamp / 1800000\n                AS INTEGER\n            )\n\n    `;\n\n\n    alertSQL = `\n\n        SELECT\n            'alerte' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            NULL AS bpm,\n\n            SUM(\n                CASE\n                    WHEN alerte = 1\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_hautes,\n\n            SUM(\n                CASE\n                    WHEN alerte = 2\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m-%d',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n}\n\n\n// =====================================================\n// MOIS\n// =====================================================\n\nelse if (type === \"month\") {\n\n    bpmSQL = `\n\n        SELECT\n            'bpm' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            AVG(bpm)\n                AS bpm,\n\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            CAST(\n                timestamp / 3600000\n                AS INTEGER\n            )\n\n    `;\n\n\n    alertSQL = `\n\n        SELECT\n            'alerte' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            NULL AS bpm,\n\n            SUM(\n                CASE\n                    WHEN alerte = 1\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_hautes,\n\n            SUM(\n                CASE\n                    WHEN alerte = 2\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m-%d',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n}\n\n\n// =====================================================\n// ANNEE\n// =====================================================\n\nelse {\n\n    bpmSQL = `\n\n        SELECT\n            'bpm' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            AVG(bpm)\n                AS bpm,\n\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m-%d',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n\n\n    alertSQL = `\n\n        SELECT\n            'alerte' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            NULL AS bpm,\n\n            SUM(\n                CASE\n                    WHEN alerte = 1\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_hautes,\n\n            SUM(\n                CASE\n                    WHEN alerte = 2\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n}\n\n\n// =====================================================\n// MESSAGE SQL\n// =====================================================\n\nlet msgSQL = {\n\n    ...msg,\n\n    topic: `\n\n        ${bpmSQL}\n\n        UNION ALL\n\n        ${alertSQL}\n\n        ORDER BY timestamp ASC;\n\n    `\n};\n\n\n// =====================================================\n// LABEL PERIODE\n// =====================================================\n\nlet msgLabel = {\n\n    ...msg,\n\n    payload:\n        label\n\n};\n\n\nreturn [\n    msgSQL,\n    msgLabel\n];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 870,
+    "y": 740,
+    "wires": [
+      [
+        "d847e9aeaa23d974"
+      ],
+      [
+        "4c63f18f7e039be1"
+      ]
+    ]
+  },
+  {
+    "id": "0331946d4a2b8d13",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "Préparation charts",
+    "func": "let rows =\n    msg.payload || [];\n\n\nconst socketId =\n    msg._client?.socketId;\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId] || {};\n\n\nlet periodeType =\n    session.periodeType || \"day\";\n\n\nlet bpmData = [];\n\nlet alertData = [];\n\n\n// =====================================================\n// PARCOURS\n// =====================================================\n\nfor (let row of rows) {\n\n\n    // =================================================\n    // BPM\n    // =================================================\n\n    if (row.type === \"bpm\") {\n\n        bpmData.push({\n\n            x:\n                Number(\n                    row.timestamp\n                ),\n\n            y:\n                Math.round(\n                    Number(\n                        row.bpm\n                    ) * 10\n                ) / 10\n\n        });\n\n    }\n\n\n    // =================================================\n    // ALERTES\n    // =================================================\n\n    if (row.type === \"alerte\") {\n\n        let date =\n            new Date(\n                Number(\n                    row.timestamp\n                )\n            );\n\n\n        let label;\n\n\n        switch (periodeType) {\n\n            case \"day\":\n\n                label =\n                    date.toLocaleTimeString(\n                        \"fr-FR\",\n                        {\n                            hour: \"2-digit\",\n                            minute: \"2-digit\"\n                        }\n                    );\n\n                break;\n\n\n            case \"week\":\n\n                label =\n                    date.toLocaleDateString(\n                        \"fr-FR\",\n                        {\n                            weekday: \"short\"\n                        }\n                    );\n\n                break;\n\n\n            case \"month\":\n\n                label =\n                    date.toLocaleDateString(\n                        \"fr-FR\",\n                        {\n                            day: \"2-digit\"\n                        }\n                    );\n\n                break;\n\n\n            case \"year\":\n\n                label =\n                    date.toLocaleDateString(\n                        \"fr-FR\",\n                        {\n                            month: \"short\"\n                        }\n                    );\n\n                break;\n        }\n\n\n        alertData.push({\n\n            x:\n                label,\n\n            hautes:\n                Number(\n                    row.alertes_hautes ||\n                    0\n                ),\n\n            basses:\n                Number(\n                    row.alertes_basses ||\n                    0\n                )\n\n        });\n\n    }\n}\n\n\n// =====================================================\n// SORTIE BPM\n// =====================================================\n\nlet msgBpm = {\n\n    ...msg,\n\n    topic:\n        \"BPM\",\n\n    payload:\n        bpmData,\n\n    action:\n        \"replace\"\n\n};\n\n\n// =====================================================\n// SORTIE ALERTES\n// =====================================================\n\nlet msgAlerte = {\n\n    ...msg,\n\n    payload:\n        alertData,\n\n    action:\n        \"replace\"\n\n};\n\n\nreturn [\n    msgBpm,\n    msgAlerte\n];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1370,
+    "y": 540,
+    "wires": [
+      [
+        "9bc1dc5352892e0b"
+      ],
+      [
+        "89e0891fddf0af8b"
+      ]
+    ]
+  },
+  {
+    "id": "9bc1dc5352892e0b",
+    "type": "ui-chart",
+    "z": "05a820989e521070",
+    "group": "c783a731235685f8",
+    "name": "",
+    "label": "BPM historique",
+    "order": 5,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "Temps",
+    "xAxisProperty": "x",
+    "xAxisPropertyType": "property",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "BPM",
+    "yAxisProperty": "y",
+    "yAxisPropertyType": "property",
+    "ymin": "30",
+    "ymax": "160",
+    "bins": 10,
+    "action": "replace",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 4,
+    "showLegend": true,
+    "removeOlder": "62",
+    "removeOlderUnit": "604800",
+    "removeOlderPoints": "1000",
+    "colors": [
+      "#19c37d",
+      "#ff0000",
+      "#ff7f0e",
+      "#2ca02c",
+      "#a347e1",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 8,
+    "className": "",
+    "interpolation": "linear",
+    "x": 1580,
+    "y": 520,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "89e0891fddf0af8b",
+    "type": "ui-chart",
+    "z": "05a820989e521070",
+    "group": "c783a731235685f8",
+    "name": "",
+    "label": "Historique des alertes",
+    "order": 6,
+    "chartType": "bar",
+    "category": "[\"hautes\",\"basses\"]",
+    "categoryType": "json",
+    "xAxisLabel": "Période",
+    "xAxisProperty": "x",
+    "xAxisPropertyType": "property",
+    "xAxisType": "category",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "Nombre d'alertes",
+    "yAxisProperty": "y",
+    "yAxisPropertyType": "property",
+    "ymin": "0",
+    "ymax": "",
+    "bins": 10,
+    "action": "replace",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 4,
+    "showLegend": true,
+    "removeOlder": "62",
+    "removeOlderUnit": "604800",
+    "removeOlderPoints": "1000",
+    "colors": [
+      "#ff5252",
+      "#ffb74d",
+      "#ff7f0e",
+      "#2ca02c",
+      "#a347e1",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 8,
+    "className": "",
+    "interpolation": "step",
+    "x": 1600,
+    "y": 580,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "0b8080d643743033",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "Période précédente",
+    "func": "const socketId =\n    msg._client?.socketId;\n\nif (!socketId) {\n    return null;\n}\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId];\n\nif (!session) {\n    return null;\n}\n\n\nlet type =\n    session.periodeType || \"day\";\n\n\nlet date =\n    new Date(\n        session.dateReference ||\n        Date.now()\n    );\n\n\nswitch (type) {\n\n    case \"day\":\n\n        date.setDate(\n            date.getDate() - 1\n        );\n\n        break;\n\n\n    case \"week\":\n\n        date.setDate(\n            date.getDate() - 7\n        );\n\n        break;\n\n\n    case \"month\":\n\n        date.setMonth(\n            date.getMonth() - 1\n        );\n\n        break;\n\n\n    case \"year\":\n\n        date.setFullYear(\n            date.getFullYear() - 1\n        );\n\n        break;\n}\n\n\nsession.dateReference =\n    date.getTime();\n\n\nsessions[socketId] =\n    session;\n\n\nflow.set(\n    \"patientSessions\",\n    sessions\n);\n\n\nmsg.payload =\n    type;\n\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 410,
+    "y": 720,
+    "wires": [
+      [
+        "5ebcf4de65722694"
+      ]
+    ]
+  },
+  {
+    "id": "d4cbe20db291d4aa",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "Période Suivante",
+    "func": "const socketId =\n    msg._client?.socketId;\n\nif (!socketId) {\n    return null;\n}\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId];\n\nif (!session) {\n    return null;\n}\n\n\nlet type =\n    session.periodeType || \"day\";\n\n\nlet date =\n    new Date(\n        session.dateReference ||\n        Date.now()\n    );\n\n\nswitch (type) {\n\n    case \"day\":\n\n        date.setDate(\n            date.getDate() + 1\n        );\n\n        break;\n\n\n    case \"week\":\n\n        date.setDate(\n            date.getDate() + 7\n        );\n\n        break;\n\n\n    case \"month\":\n\n        date.setMonth(\n            date.getMonth() + 1\n        );\n\n        break;\n\n\n    case \"year\":\n\n        date.setFullYear(\n            date.getFullYear() + 1\n        );\n\n        break;\n}\n\n\nsession.dateReference =\n    date.getTime();\n\n\nsessions[socketId] =\n    session;\n\n\nflow.set(\n    \"patientSessions\",\n    sessions\n);\n\n\nmsg.payload =\n    type;\n\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 410,
+    "y": 780,
+    "wires": [
+      [
+        "5ebcf4de65722694"
+      ]
+    ]
+  },
+  {
+    "id": "cffc0c21b4620c57",
+    "type": "ui-button",
+    "z": "05a820989e521070",
+    "group": "c783a731235685f8",
+    "name": "ui-button : ←",
+    "label": "←",
+    "order": 2,
+    "width": "2",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "iconPosition": "left",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 190,
+    "y": 720,
+    "wires": [
+      [
+        "0b8080d643743033"
+      ]
+    ]
+  },
+  {
+    "id": "60ed19f97ef40f15",
+    "type": "ui-button",
+    "z": "05a820989e521070",
+    "group": "c783a731235685f8",
+    "name": "ui-button : →",
+    "label": "→",
+    "order": 4,
+    "width": "2",
+    "height": "1",
+    "emulateClick": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "iconPosition": "right",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "topic",
+    "topicType": "msg",
+    "buttonColor": "",
+    "textColor": "",
+    "iconColor": "",
+    "enableClick": true,
+    "enablePointerdown": false,
+    "pointerdownPayload": "",
+    "pointerdownPayloadType": "str",
+    "enablePointerup": false,
+    "pointerupPayload": "",
+    "pointerupPayloadType": "str",
+    "x": 190,
+    "y": 780,
+    "wires": [
+      [
+        "d4cbe20db291d4aa"
+      ]
+    ]
+  },
+  {
+    "id": "4c63f18f7e039be1",
+    "type": "ui-text",
+    "z": "05a820989e521070",
+    "group": "c783a731235685f8",
+    "order": 3,
+    "width": "8",
+    "height": "1",
+    "name": "Période affichée",
+    "label": "",
+    "format": "{{msg.payload}}",
+    "layout": "col-center",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#000000",
+    "wrapText": false,
+    "className": "",
+    "value": "payload",
+    "valueType": "msg",
+    "x": 1420,
+    "y": 800,
+    "wires": []
+  },
+  {
+    "id": "bceb5aca5b6a8512",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "Définir type période",
+    "func": "const socketId =\n    msg._client?.socketId;\n\nif (!socketId) {\n    return null;\n}\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId];\n\nif (!session) {\n    return null;\n}\n\n\n// day / week / month / year\nconst type =\n    String(msg.payload || \"day\");\n\n\nif (\n    ![\n        \"day\",\n        \"week\",\n        \"month\",\n        \"year\"\n    ].includes(type)\n) {\n    return null;\n}\n\n\nsession.periodeType =\n    type;\n\n\n// Quand on choisit une nouvelle période,\n// on repart d'aujourd'hui.\nsession.dateReference =\n    Date.now();\n\n\nsessions[socketId] =\n    session;\n\n\nflow.set(\n    \"patientSessions\",\n    sessions\n);\n\n\nmsg.payload =\n    type;\n\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 630,
+    "y": 580,
+    "wires": [
+      [
+        "5ebcf4de65722694"
+      ]
+    ]
+  },
+  {
+    "id": "570ba14466540820",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "SQL liste patients",
+    "func": "const user =\n    msg.payload;\n\nif (\n    !user ||\n    !Array.isArray(user.patients)\n) {\n    return null;\n}\n\nif (user.patients.length === 0) {\n\n    msg.topic = `\n        SELECT\n            p.patient_id,\n            p.nom,\n            p.device_id,\n            NULL AS bpm,\n            NULL AS alerte,\n            NULL AS timestamp\n        FROM patients p\n        WHERE 1 = 0;\n    `;\n\n    return msg;\n}\n\n\nconst ids =\n    user.patients\n        .filter(\n            id =>\n                /^[a-zA-Z0-9._:-]+$/.test(id)\n        )\n        .map(\n            id =>\n                \"'\" + id + \"'\"\n        )\n        .join(\",\");\n\n\nmsg.topic = `\nSELECT\n    p.patient_id,\n    p.nom,\n    p.device_id,\n\n    m.bpm,\n    m.alerte,\n    m.timestamp\n\nFROM patients p\n\nLEFT JOIN mesures m\nON m.id = (\n    SELECT m2.id\n\n    FROM mesures m2\n\n    WHERE m2.patient_id =\n        p.patient_id\n\n    ORDER BY\n        m2.timestamp DESC\n\n    LIMIT 1\n)\n\nWHERE\n    p.actif = 1\n\nAND\n    p.patient_id IN (${ids})\n\nORDER BY\n    p.nom ASC;\n`;\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 470,
+    "y": 180,
+    "wires": [
+      [
+        "92f92d72f352b835"
+      ]
+    ]
+  },
+  {
+    "id": "9805ce98477a2a70",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "Préparation patients",
+    "func": "let rows = msg.payload || [];\n\nmsg.payload = rows.map(row => ({\n    patient_id: row.patient_id,\n    nom: row.nom,\n    device_id: row.device_id,\n    bpm: Number(row.bpm || 0),\n    alerte: Number(row.alerte || 0),\n    timestamp: Number(row.timestamp || 0)\n}));\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 840,
+    "y": 180,
+    "wires": [
+      [
+        "33b3b8e9f05bbb1e"
+      ]
+    ]
+  },
+  {
+    "id": "33b3b8e9f05bbb1e",
+    "type": "ui-template",
+    "z": "05a820989e521070",
+    "group": "29fe89a90b8a429d",
+    "page": "",
+    "ui": "",
+    "name": "Liste patients",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n\n    <div class=\"patients-page\">\n\n        <div class=\"patients-grid\">\n\n            <div\n                v-for=\"patient in patients\"\n                :key=\"patient.patient_id\"\n                class=\"patient-card\"\n                :class=\"getStatusClass(patient)\"\n                @click=\"ouvrirPatient(patient)\"\n            >\n\n                <div class=\"patient-header\">\n\n                    <div>\n                        <div class=\"patient-name\">\n                            {{ patient.nom }}\n                        </div>\n\n                        <div class=\"patient-device\">\n                            {{ patient.device_id }}\n                        </div>\n                    </div>\n\n                    <div class=\"status-dot\"></div>\n\n                </div>\n\n\n                <div class=\"patient-middle\">\n\n                    <div class=\"heart\">\n                        ♥\n                    </div>\n\n                    <div class=\"bpm\">\n                        {{ Math.round(patient.bpm) }}\n                    </div>\n\n                    <div class=\"unit\">\n                        BPM\n                    </div>\n\n                </div>\n\n\n                <div class=\"state\">\n                    {{ getStatusText(patient) }}\n                </div>\n\n\n                <div class=\"patient-footer\">\n\n                    <span>\n                        {{ formatDate(patient.timestamp) }}\n                    </span>\n\n                    <span class=\"open\">\n                        Ouvrir →\n                    </span>\n\n                </div>\n\n            </div>\n\n        </div>\n\n    </div>\n\n</template>\n\n\n<script>\n\nexport default {\n\n    data() {\n        return {\n            patients: []\n        }\n    },\n\n\n    watch: {\n\n        msg: {\n\n            immediate: true,\n            deep: true,\n\n            handler(msg) {\n\n                if (\n                    msg &&\n                    Array.isArray(msg.payload)\n                ) {\n\n                    this.patients =\n                        msg.payload;\n\n                }\n\n            }\n\n        }\n\n    },\n\n\n    methods: {\n\n        getStatusClass(patient) {\n\n            if (patient.alerte === 1) {\n                return \"high\";\n            }\n\n            if (patient.alerte === 2) {\n                return \"low\";\n            }\n\n            return \"normal\";\n        },\n\n\n        getStatusText(patient) {\n\n            if (patient.alerte === 1) {\n                return \"Fréquence élevée\";\n            }\n\n            if (patient.alerte === 2) {\n                return \"Fréquence faible\";\n            }\n\n            return \"État normal\";\n        },\n\n\n        formatDate(timestamp) {\n\n            if (!timestamp) {\n                return \"Aucune mesure\";\n            }\n\n            return new Date(\n                timestamp\n            ).toLocaleString(\n                \"fr-FR\",\n                {\n                    day: \"2-digit\",\n                    month: \"2-digit\",\n                    hour: \"2-digit\",\n                    minute: \"2-digit\"\n                }\n            );\n        },\n\n\n        ouvrirPatient(patient) {\n        \n            this.send({\n                topic: \"ouvrir-patient\",\n                payload: patient.patient_id\n            });\n        \n        }\n\n    }\n\n}\n\n</script>\n\n\n<style>\n\n.patients-page {\n    padding: 12px;\n}\n\n\n.patients-title {\n    font-size: 32px;\n    font-weight: 800;\n    margin-bottom: 24px;\n}\n\n\n.patients-grid {\n\n    display: grid;\n\n    grid-template-columns:\n        repeat(\n            auto-fit,\n            minmax(280px, 1fr)\n        );\n\n    gap: 20px;\n}\n\n\n.patient-card {\n\n    background:\n        linear-gradient(\n            145deg,\n            #0d1411,\n            #090d0b\n        );\n\n    border:\n        1px solid\n        rgba(\n            25,\n            195,\n            125,\n            0.18\n        );\n\n    border-radius: 18px;\n\n    padding: 22px;\n\n    cursor: pointer;\n\n    transition:\n        transform 0.2s ease,\n        border 0.2s ease,\n        box-shadow 0.2s ease;\n}\n\n\n.patient-card:hover {\n\n    transform:\n        translateY(-4px);\n\n    border-color:\n        #19c37d;\n\n    box-shadow:\n        0 14px 35px\n        rgba(\n            0,\n            0,\n            0,\n            0.4\n        );\n}\n\n\n.patient-header {\n\n    display: flex;\n\n    justify-content:\n        space-between;\n\n    align-items:\n        flex-start;\n}\n\n\n.patient-name {\n\n    font-size: 23px;\n\n    font-weight: 700;\n\n    color: #e8fff1;\n}\n\n\n.patient-device {\n\n    font-size: 12px;\n\n    color: #789384;\n\n    margin-top: 4px;\n}\n\n\n.status-dot {\n\n    width: 12px;\n\n    height: 12px;\n\n    border-radius: 50%;\n\n    background: #19c37d;\n\n    box-shadow:\n        0 0 10px\n        rgba(\n            25,\n            195,\n            125,\n            0.8\n        );\n}\n\n\n.patient-middle {\n\n    margin-top: 30px;\n\n    display: flex;\n\n    justify-content:\n        center;\n\n    align-items:\n        center;\n\n    gap: 12px;\n}\n\n\n.heart {\n\n    color: #19c37d;\n\n    font-size: 36px;\n}\n\n\n.bpm {\n\n    color: white;\n\n    font-size: 54px;\n\n    font-weight: 800;\n}\n\n\n.unit {\n\n    color: #8df0b6;\n\n    font-size: 16px;\n\n    align-self: flex-end;\n\n    margin-bottom: 10px;\n}\n\n\n.state {\n\n    text-align: center;\n\n    color: #19c37d;\n\n    font-size: 17px;\n\n    font-weight: 600;\n\n    margin-top: 12px;\n}\n\n\n.patient-footer {\n\n    border-top:\n        1px solid\n        rgba(\n            255,\n            255,\n            255,\n            0.06\n        );\n\n    margin-top: 25px;\n\n    padding-top: 14px;\n\n    display: flex;\n\n    justify-content:\n        space-between;\n\n    color: #789384;\n\n    font-size: 13px;\n}\n\n\n.open {\n\n    color: #19c37d;\n\n    font-weight: 600;\n}\n\n\n/* ALERTE HAUTE */\n\n.patient-card.high {\n\n    border-color:\n        rgba(\n            255,\n            82,\n            82,\n            0.6\n        );\n}\n\n\n.patient-card.high\n.status-dot {\n\n    background: #ff5252;\n\n    box-shadow:\n        0 0 10px\n        rgba(\n            255,\n            82,\n            82,\n            0.8\n        );\n}\n\n\n.patient-card.high\n.heart,\n\n.patient-card.high\n.state {\n\n    color: #ff5252;\n}\n\n\n/* ALERTE BASSE */\n\n.patient-card.low {\n\n    border-color:\n        rgba(\n            255,\n            183,\n            77,\n            0.6\n        );\n}\n\n\n.patient-card.low\n.status-dot {\n\n    background: #ffb74d;\n}\n\n\n.patient-card.low\n.heart,\n\n.patient-card.low\n.state {\n\n    color: #ffb74d;\n}\n\n</style>",
+    "storeOutMessages": true,
+    "passthru": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 1150,
+    "y": 100,
+    "wires": [
+      [
+        "bc386088e3c483d0"
+      ]
+    ]
+  },
+  {
+    "id": "92f92d72f352b835",
+    "type": "sqlite",
+    "z": "05a820989e521070",
+    "mydb": "e3dbc448b99a60a6",
+    "sqlquery": "msg.topic",
+    "sql": "",
+    "name": "Base Patients",
+    "x": 840,
+    "y": 60,
+    "wires": [
+      [
+        "9805ce98477a2a70"
+      ]
+    ]
+  },
+  {
+    "id": "37d4ede1cbd8b1e5",
+    "type": "ui-event",
+    "z": "05a820989e521070",
+    "ui": "9f1dd8594eab1be6",
+    "name": "Chargement Patient",
+    "x": 130,
+    "y": 460,
+    "wires": [
+      [
+        "8997833ea994d9ae"
+      ]
+    ]
+  },
+  {
+    "id": "8997833ea994d9ae",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "Initialiser patient",
+    "func": "// =====================================================\n// Vérification : ouverture de la page /patient\n// =====================================================\n\nif (\n    msg.topic !== \"$pageview\" ||\n    !msg.payload ||\n    !msg.payload.page ||\n    msg.payload.page.path !== \"/patient\"\n) {\n    return [null, null, null];\n}\n\n\n// =====================================================\n// Récupération client + patient\n// =====================================================\n\nconst socketId =\n    msg._client?.socketId;\n\nconst patientId =\n    msg.payload?.query?.patient;\n\n\nif (!socketId || !patientId) {\n    return [null, null, null];\n}\n\n\n// =====================================================\n// Vérification simple de l'identifiant\n// =====================================================\n\nif (\n    !/^[a-zA-Z0-9._:-]+$/.test(patientId)\n) {\n    return [null, null, null];\n}\n\n\n// =====================================================\n// Session propre à ce navigateur\n// =====================================================\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nsessions[socketId] = {\n\n    patient_id:\n        patientId,\n\n    periodeType:\n        \"day\",\n\n    dateReference:\n        Date.now()\n\n};\n\n\nflow.set(\n    \"patientSessions\",\n    sessions\n);\n\n\n// =====================================================\n// SORTIE 1 : mettre le dropdown sur Jour\n// =====================================================\n\nlet msgDropdown = {\n    ...msg,\n    payload: \"day\"\n};\n\n\n// =====================================================\n// SORTIE 2 : lancer réellement la navigation\n// =====================================================\n\nlet msgNavigation = {\n    ...msg,\n    payload: \"day\"\n};\n\n\n// =====================================================\n// SORTIE 3 : charger les infos patient\n// =====================================================\n\nlet msgPatient = {\n    ...msg,\n    patient_id: patientId\n};\n\n\nreturn [\n    msgPatient,\n    msgDropdown,\n    msgNavigation\n];",
+    "outputs": 3,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 460,
+    "wires": [
+      [
+        "43cfb030e505b2a4"
+      ],
+      [
+        "b56a6e1a3790b62e"
+      ],
+      [
+        "bceb5aca5b6a8512"
+      ]
+    ]
+  },
+  {
+    "id": "43cfb030e505b2a4",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "SQL nom patient",
+    "func": "const patientId =\n    String(msg.patient_id || \"\");\n\nif (!/^[a-zA-Z0-9._:-]+$/.test(patientId)) {\n    return null;\n}\n\nmsg.topic = `\nSELECT\n    patient_id,\n    nom,\n    device_id\nFROM patients\nWHERE patient_id = '${patientId}'\nAND actif = 1\nLIMIT 1;\n`;\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 610,
+    "y": 360,
+    "wires": [
+      [
+        "12e6cad9a01b498e"
+      ]
+    ]
+  },
+  {
+    "id": "12e6cad9a01b498e",
+    "type": "sqlite",
+    "z": "05a820989e521070",
+    "mydb": "e3dbc448b99a60a6",
+    "sqlquery": "msg.topic",
+    "sql": "",
+    "name": "Base Infos Patient",
+    "x": 890,
+    "y": 360,
+    "wires": [
+      [
+        "fcf293724619b4c7"
+      ]
+    ]
+  },
+  {
+    "id": "fcf293724619b4c7",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "Préparer entête patient",
+    "func": "let rows = msg.payload || [];\n\nif (rows.length === 0) {\n    return null;\n}\n\nmsg.payload = {\n    patient_id: rows[0].patient_id,\n    nom: rows[0].nom,\n    device_id: rows[0].device_id\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1140,
+    "y": 360,
+    "wires": [
+      [
+        "c9ea75d8b70c7994"
+      ]
+    ]
+  },
+  {
+    "id": "c9ea75d8b70c7994",
+    "type": "ui-template",
+    "z": "05a820989e521070",
+    "group": "",
+    "page": "dd79bc512b0aa9a5",
+    "ui": "",
+    "name": "Entête Patient",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n\n    <Teleport v-if=\"mounted\" to=\"#app-bar-title\">\n\n        <div class=\"patient-app-header\">\n\n            <div class=\"patient-left\">\n\n                <button\n                    class=\"back-button\"\n                    @click=\"retour\"\n                >\n                    ← Mes patients\n                </button>\n\n                <div class=\"patient-name\">\n                    {{ patient.nom }}\n                </div>\n\n            </div>\n\n\n            <div class=\"patient-logo\">\n                LoRaPulse\n            </div>\n\n        </div>\n\n    </Teleport>\n\n</template>\n\n\n<script>\n    export default {\n\n    data() {\n        return {\n\n            mounted: false,\n\n            patient: {\n                nom: \"\"\n            }\n\n        }\n    },\n\n\n    mounted() {\n        this.mounted = true\n    },\n\n\n    watch: {\n\n        msg: {\n\n            immediate: true,\n            deep: true,\n\n            handler(msg) {\n\n                if (\n                    msg?.payload?.nom\n                ) {\n\n                    this.patient =\n                        msg.payload\n\n                }\n\n            }\n\n        }\n\n    },\n\n\n    methods: {\n\n        retour() {\n\n            window.location.href =\n                \"/dashboard/patients\"\n\n        }\n\n    }\n\n}\n</script>\n\n\n<style>\n    .patient-app-header {\n        display: flex;\n        align-items: center;\n        width: 100%;\n    }\n\n\n    .patient-left {\n        display: flex;\n        align-items: center;\n        gap: 20px;\n    }\n\n\n    .back-button {\n\n        background: transparent;\n\n        color: #19c37d;\n\n        border:\n            1px solid rgba(25, 195, 125, 0.55);\n\n        border-radius: 9px;\n\n        padding:\n            8px 14px;\n\n        font-size: 14px;\n\n        font-weight: 700;\n\n        cursor: pointer;\n\n        transition:\n            background 0.2s ease,\n            border-color 0.2s ease;\n    }\n\n\n    .back-button:hover {\n\n        background:\n            rgba(25, 195, 125, 0.10);\n\n        border-color:\n            #19c37d;\n    }\n\n\n    .patient-name {\n\n        color: #e8fff1;\n\n        font-size: 21px;\n\n        font-weight: 800;\n    }\n\n\n    .patient-logo {\n\n        position: absolute;\n\n        left: 50%;\n\n        transform:\n            translateX(-50%);\n\n        color: #19c37d;\n\n        font-size: 24px;\n\n        font-weight: 900;\n\n        letter-spacing: 1px;\n    }\n</style>",
+    "storeOutMessages": true,
+    "passthru": true,
+    "resendOnRefresh": true,
+    "templateScope": "widget:page",
+    "className": "",
+    "x": 1360,
+    "y": 360,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "b56a6e1a3790b62e",
+    "type": "ui-dropdown",
+    "z": "05a820989e521070",
+    "group": "c783a731235685f8",
+    "name": "Période",
+    "label": "Période",
+    "tooltip": "",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "passthru": true,
+    "multiple": false,
+    "chips": true,
+    "clearable": false,
+    "options": [
+      {
+        "label": "Jour",
+        "value": "day",
+        "type": "str"
+      },
+      {
+        "label": "Semaine",
+        "value": "week",
+        "type": "str"
+      },
+      {
+        "label": "Mois",
+        "value": "month",
+        "type": "str"
+      },
+      {
+        "label": "Année",
+        "value": "year",
+        "type": "str"
+      }
+    ],
+    "payload": "",
+    "topic": "topic",
+    "topicType": "msg",
+    "className": "",
+    "typeIsComboBox": true,
+    "msgTrigger": "onChange",
+    "x": 380,
+    "y": 580,
+    "wires": [
+      [
+        "bceb5aca5b6a8512"
+      ]
+    ]
+  },
+  {
+    "id": "bc386088e3c483d0",
+    "type": "function",
+    "z": "05a820989e521070",
+    "name": "Navigation vers patient",
+    "func": "const patientId =\n    String(msg.payload || \"\");\n\nif (\n    !/^[a-zA-Z0-9._:-]+$/.test(patientId)\n) {\n    return null;\n}\n\nmsg.payload = {\n    page: \"Patient\",\n    query: {\n        patient: patientId\n    }\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1160,
+    "y": 180,
+    "wires": [
+      [
+        "daa7a3375a460272"
+      ]
+    ]
+  },
+  {
+    "id": "daa7a3375a460272",
+    "type": "ui-control",
+    "z": "05a820989e521070",
+    "name": "patient",
+    "ui": "9f1dd8594eab1be6",
+    "events": "all",
+    "x": 1390,
+    "y": 180,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "6924d5070a9adff4",
+    "type": "ui-template",
+    "z": "05a820989e521070",
+    "group": "",
+    "page": "573dd82d1ba9fb5d",
+    "ui": "",
+    "name": "Session médecin",
+    "order": 0,
+    "width": 0,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n    <div style=\"display:none\"></div>\n</template>\n\n<script>\n    export default {\n\n    async mounted() {\n\n        try {\n\n            const response =\n                await fetch(\n                    \"/dashboard/api/me\",\n                    {\n                        credentials: \"same-origin\"\n                    }\n                );\n\n            if (!response.ok) {\n                return;\n            }\n\n            const user =\n                await response.json();\n\n            this.send({\n                topic: \"session-medecin\",\n                payload: user\n            });\n\n        }\n        catch (err) {\n\n            console.error(\n                \"Erreur chargement session médecin\",\n                err\n            );\n\n        }\n    }\n\n}\n</script>",
+    "storeOutMessages": true,
+    "passthru": true,
+    "resendOnRefresh": true,
+    "templateScope": "widget:page",
+    "className": "",
+    "x": 190,
+    "y": 180,
+    "wires": [
+      [
+        "570ba14466540820"
+      ]
+    ]
+  },
+  {
+    "id": "89735f42e192bbc5",
+    "type": "ui-template",
+    "z": "05a820989e521070",
+    "group": "",
+    "page": "",
+    "ui": "9f1dd8594eab1be6",
+    "name": "Bandeau commun LoRaPulse",
+    "order": 0,
+    "width": 0,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n\n    <!-- TITRE ET LOGO -->\n\n    <Teleport\n        v-if=\"headerReady && !isPatientPage\"\n        to=\"#app-bar-title\"\n    >\n\n        <div class=\"lp-global-header\">\n\n            <div class=\"lp-global-title\">\n                {{ pageTitle }}\n            </div>\n\n            <div class=\"lp-global-brand\">\n                LoRaPulse\n            </div>\n\n        </div>\n\n    </Teleport>\n\n\n    <!-- ACTIONS DU BANDEAU -->\n\n    <Teleport\n        v-if=\"actionsReady && authenticated\"\n        to=\"#app-bar-actions\"\n    >\n\n        <div class=\"lp-global-actions\">\n\n            <!-- ACCES ADMINISTRATION -->\n\n            <button\n                v-if=\"isAdmin && !isAdminPage\"\n                class=\"lp-global-btn lp-admin-btn\"\n                @click=\"openAdmin\"\n            >\n\n                <svg\n                    viewBox=\"0 0 24 24\"\n                    fill=\"none\"\n                    stroke=\"currentColor\"\n                    stroke-width=\"1.8\"\n                >\n                    <path d=\"M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7z\"/>\n                    <path d=\"m9 12 2 2 4-4\"/>\n                </svg>\n\n                Administration\n\n            </button>\n\n\n            <!-- RETOUR ESPACE MEDICAL -->\n\n            <button\n                v-if=\"isAdmin && isAdminPage\"\n                class=\"lp-global-btn lp-admin-btn\"\n                @click=\"openPatients\"\n            >\n\n                <svg\n                    viewBox=\"0 0 24 24\"\n                    fill=\"none\"\n                    stroke=\"currentColor\"\n                    stroke-width=\"1.8\"\n                >\n                    <circle cx=\"12\" cy=\"8\" r=\"3\"/>\n                    <path d=\"M5 21v-2a7 7 0 0 1 14 0v2\"/>\n                </svg>\n\n                Mes patients\n\n            </button>\n\n\n            <!-- DECONNEXION -->\n\n            <button\n                class=\"lp-global-btn\"\n                @click=\"logout\"\n            >\n\n                <svg\n                    viewBox=\"0 0 24 24\"\n                    fill=\"none\"\n                    stroke=\"currentColor\"\n                    stroke-width=\"1.8\"\n                >\n                    <path d=\"M10 17l5-5-5-5\"/>\n                    <path d=\"M15 12H3\"/>\n                    <path d=\"M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7\"/>\n                </svg>\n\n                Déconnexion\n\n            </button>\n\n        </div>\n\n    </Teleport>\n\n</template>\n\n\n<script>\nexport default {\n\n    data() {\n\n        return {\n\n            authenticated: false,\n\n            role: null,\n\n            currentPath: window.location.pathname,\n\n            headerReady: false,\n\n            actionsReady: false,\n\n            observer: null,\n\n            refreshTimer: null\n        };\n    },\n\n\n    computed: {\n\n        isAdmin() {\n\n            return this.role === \"admin\";\n        },\n\n\n        isAdminPage() {\n\n            return (\n                this.currentPath === \"/dashboard/admin\" ||\n                this.currentPath.startsWith(\"/dashboard/admin-\")\n            );\n        },\n\n\n        isPatientPage() {\n\n            return this.currentPath === \"/dashboard/patient\";\n        },\n\n\n        pageTitle() {\n\n            if (this.isAdminPage) {\n                return \"Administration\";\n            }\n\n            return \"Mes patients\";\n        }\n\n    },\n\n\n    methods: {\n\n        // =============================================\n        // UTILISATEUR CONNECTE\n        // =============================================\n\n        async loadSession() {\n\n            try {\n\n                const response = await fetch(\n\n                    \"/dashboard/api/me\",\n\n                    {\n                        credentials: \"same-origin\",\n                        cache: \"no-store\"\n                    }\n                );\n\n                if (!response.ok) {\n\n                    this.authenticated = false;\n                    this.role = null;\n\n                    return;\n                }\n\n                const user = await response.json();\n\n                this.role = user.role;\n\n                this.authenticated = true;\n\n            } catch (error) {\n\n                this.authenticated = false;\n                this.role = null;\n\n                console.error(\n                    \"[LoRaPulse] Session :\",\n                    error\n                );\n            }\n        },\n\n\n        // =============================================\n        // DETECTION DE LA PAGE ET DU BANDEAU\n        // =============================================\n\n        refreshHeader() {\n\n            this.currentPath =\n                window.location.pathname;\n\n            this.headerReady =\n                Boolean(\n                    document.querySelector(\"#app-bar-title\")\n                );\n\n            this.actionsReady =\n                Boolean(\n                    document.querySelector(\"#app-bar-actions\")\n                );\n        },\n\n\n        // =============================================\n        // NAVIGATION\n        // =============================================\n\n        openAdmin() {\n\n            window.location.href =\n                \"/dashboard/admin\";\n        },\n\n\n        openPatients() {\n\n            window.location.href =\n                \"/dashboard/patients\";\n        },\n\n\n        logout() {\n\n            window.location.href =\n                \"/dashboard/logout\";\n        }\n\n    },\n\n\n    mounted() {\n\n        this.refreshHeader();\n\n        this.loadSession();\n\n\n        // Détecter la création du bandeau par Dashboard 2\n        // même si elle intervient après notre template.\n\n        this.observer = new MutationObserver(() => {\n\n            this.refreshHeader();\n\n        });\n\n\n        this.observer.observe(\n\n            document.body,\n\n            {\n                childList: true,\n                subtree: true\n            }\n        );\n\n\n        // Détecter également les changements de page\n        // effectués directement par Dashboard 2.\n\n        this.refreshTimer = setInterval(() => {\n\n            this.refreshHeader();\n\n        }, 500);\n\n    },\n\n\n    beforeUnmount() {\n\n        if (this.observer) {\n\n            this.observer.disconnect();\n        }\n\n        clearInterval(this.refreshTimer);\n\n    }\n\n};\n</script>\n\n\n<style>\n\n/* ===================================================\n   CONTENEUR DU BANDEAU\n   =================================================== */\n\n#app-bar-title {\n    flex: 1 !important;\n    overflow: visible !important;\n}\n\n#app-bar-title:has(.lp-global-header)\n    > :not(.lp-global-header) {\n\n    display: none !important;\n}\n\n\n/* ===================================================\n   TITRE ET LOGO\n   =================================================== */\n\n.lp-global-header {\n\n    display: flex;\n\n    align-items: center;\n\n    width: 100%;\n\n    min-height: 48px;\n}\n\n.lp-global-title {\n\n    font-size: 23px;\n\n    font-weight: 800;\n\n    color: #e8fff1;\n\n    white-space: nowrap;\n}\n\n.lp-global-brand {\n\n    position: fixed;\n\n    left: 50%;\n\n    transform: translateX(-50%);\n\n    color: #19C37D;\n\n    font-size: 30px;\n\n    font-weight: 900;\n\n    letter-spacing: 1px;\n\n    line-height: 1.2;\n\n    white-space: nowrap;\n\n    pointer-events: none;\n}\n\n\n/* ===================================================\n   ACTIONS\n   =================================================== */\n\n.lp-global-actions {\n\n    display: flex;\n\n    align-items: center;\n\n    gap: 12px;\n}\n\n.lp-global-btn {\n\n    display: inline-flex;\n\n    align-items: center;\n\n    justify-content: center;\n\n    gap: 9px;\n\n    border: 1px solid transparent;\n\n    background: transparent;\n\n    color: #e8fff1;\n\n    padding: 9px 13px;\n\n    border-radius: 8px;\n\n    font-size: 15px;\n\n    font-weight: 600;\n\n    white-space: nowrap;\n\n    cursor: pointer;\n\n    transition:\n\n        background 0.2s,\n\n        border-color 0.2s,\n\n        color 0.2s;\n}\n\n.lp-global-btn svg {\n\n    width: 20px;\n\n    height: 20px;\n\n    stroke-linecap: round;\n\n    stroke-linejoin: round;\n}\n\n.lp-global-btn:hover {\n\n    background: rgba(255,255,255,0.06);\n}\n\n\n/* ===================================================\n   BOUTON ADMINISTRATION\n   =================================================== */\n\n.lp-admin-btn {\n\n    color: #8df0b6;\n\n    border-color: #315541;\n\n    background: #122019;\n}\n\n.lp-admin-btn:hover {\n\n    background: #1d3427;\n\n    border-color: #19c37d;\n}\n\n\n/* ===================================================\n   RESPONSIVE\n   =================================================== */\n\n@media (max-width: 1000px) {\n\n    .lp-global-title {\n\n        font-size: 18px;\n    }\n\n    .lp-global-brand {\n\n        font-size: 25px;\n    }\n\n    .lp-global-actions {\n\n        gap: 5px;\n    }\n\n    .lp-global-btn {\n\n        font-size: 13px;\n\n        padding: 7px 9px;\n    }\n}\n\n@media (max-width: 700px) {\n\n    .lp-global-title {\n\n        display: none;\n    }\n\n    .lp-global-brand {\n\n        position: static;\n\n        transform: none;\n\n        font-size: 22px;\n    }\n\n    .lp-global-btn {\n\n        font-size: 12px;\n    }\n\n    .lp-global-btn svg {\n\n        width: 16px;\n\n        height: 16px;\n    }\n}\n\n</style>",
+    "storeOutMessages": true,
+    "passthru": true,
+    "resendOnRefresh": true,
+    "templateScope": "widget:ui",
+    "className": "",
+    "x": 230,
+    "y": 80,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "e6df345941bb3c4c",
+    "type": "mqtt in",
+    "z": "c50833bd5072bd58",
+    "name": "Uplink TTN (à configurer)",
+    "topic": "v3/your-application-id@ttn/devices/+/up",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "ff76f37f6c83e85f",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 670,
+    "y": 300,
+    "wires": [
+      [
+        "4d8ee84d0f6b6b94"
+      ]
+    ],
+    "d": true
+  },
+  {
+    "id": "4d8ee84d0f6b6b94",
+    "type": "function",
+    "z": "c50833bd5072bd58",
+    "name": "Validation uplink",
+    "func": "const payload = msg.payload;\n\nconst data = payload?.uplink_message?.decoded_payload;\nconst deviceId = payload?.end_device_ids?.device_id;\n\nif (!data || !deviceId) {\n    return null;\n}\n\n// Validation de l'identifiant\nif (!/^[a-zA-Z0-9._:-]{1,100}$/.test(deviceId)) {\n    return null;\n}\n\n// Validation des mesures\nconst bpm = Number(data.bpm);\nconst alerte = Number(data.alerte);\n\nif (\n    data.bpm == null ||\n    data.alerte == null ||\n    !Number.isFinite(bpm) ||\n    bpm < 20 ||\n    bpm > 250 ||\n    ![0, 1, 2].includes(alerte)\n) {\n    return null;\n}\n\n// Conservation des données pour la suite du flow\nmsg.mesure = {\n    device_id: deviceId,\n    bpm: bpm,\n    alerte: alerte,\n    timestamp: Date.now()\n};\n\n// Paramètres pour l'enregistrement automatique\nmsg.params = {\n    $patient_id: deviceId,\n    $device_id: deviceId,\n    $nom: deviceId\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 660,
+    "y": 400,
+    "wires": [
+      [
+        "942af63d69c69ed4"
+      ]
+    ]
+  },
+  {
+    "id": "6d2c6e982a34e545",
+    "type": "sqlite",
+    "z": "c50833bd5072bd58",
+    "mydb": "e3dbc448b99a60a6",
+    "sqlquery": "prepared",
+    "sql": "INSERT INTO mesures (\n    patient_id,\n    timestamp,\n    bpm,\n    alerte\n)\nSELECT\n    patient_id,\n    $timestamp,\n    $bpm,\n    $alerte\nFROM patients\nWHERE device_id = $device_id\nAND actif = 1;",
+    "name": "SQLite - Enregistrement mesure",
+    "x": 770,
+    "y": 660,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "942af63d69c69ed4",
+    "type": "sqlite",
+    "z": "c50833bd5072bd58",
+    "mydb": "e3dbc448b99a60a6",
+    "sqlquery": "prepared",
+    "sql": "INSERT INTO patients (\n    patient_id,\n    nom,\n    device_id,\n    actif,\n    configure\n)\nVALUES (\n    $patient_id,\n    $nom,\n    $device_id,\n    1,\n    0\n)\nON CONFLICT(device_id) DO NOTHING;",
+    "name": "SQLite - Enregistrement Holter",
+    "x": 710,
+    "y": 500,
+    "wires": [
+      [
+        "f4d79361477f42d3"
+      ]
+    ]
+  },
+  {
+    "id": "f4d79361477f42d3",
+    "type": "function",
+    "z": "c50833bd5072bd58",
+    "name": "Préparation mesure",
+    "func": "const mesure = msg.mesure;\n\nif (!mesure) {\n    return null;\n}\n\nmsg.params = {\n    $device_id: mesure.device_id,\n    $timestamp: mesure.timestamp,\n    $bpm: mesure.bpm,\n    $alerte: mesure.alerte\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 730,
+    "y": 580,
+    "wires": [
+      [
+        "6d2c6e982a34e545"
+      ]
+    ]
+  },
+  {
+    "id": "275417c156f3b89b",
+    "type": "inject",
+    "z": "c50833bd5072bd58",
+    "name": "Test découverte Holter (simulation)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{     \"end_device_ids\": {         \"device_id\": \"holter-test-001\"     },     \"uplink_message\": {         \"decoded_payload\": {             \"bpm\": 78.5,             \"alerte\": 0         }     } }",
+    "payloadType": "json",
+    "x": 450,
+    "y": 400,
+    "wires": [
+      [
+        "4d8ee84d0f6b6b94"
+      ]
+    ]
+  },
+  {
+    "id": "f3520582ebf8696b",
+    "type": "ui-template",
+    "z": "bf8b90940e2845c6",
+    "group": "e607f81d753ab9c2",
+    "page": "",
+    "ui": "",
+    "name": "Gestion Administration",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n    <div class=\"lp-admin\" v-if=\"authorized\">\n\n        <!-- STATISTIQUES -->\n\n        <div class=\"lpa-stats\">\n\n            <div class=\"lpa-stat\">\n                <div class=\"lpa-stat-label\">\n                    Médecins actifs\n                </div>\n\n                <div class=\"lpa-stat-value\">\n                    {{ activeDoctors }}\n                </div>\n\n                <div class=\"lpa-muted\">\n                    {{ doctors.length }} comptes\n                </div>\n            </div>\n\n            <div class=\"lpa-stat\">\n                <div class=\"lpa-stat-label\">\n                    Patients actifs\n                </div>\n\n                <div class=\"lpa-stat-value\">\n                    {{ activePatients }}\n                </div>\n\n                <div class=\"lpa-muted\">\n                    {{ patients.length }} patients enregistrés\n                </div>\n            </div>\n\n            <div class=\"lpa-stat\">\n                <div class=\"lpa-stat-label\">\n                    Affectations\n                </div>\n\n                <div class=\"lpa-stat-value\">\n                    {{ totalAssignments }}\n                </div>\n\n                <div class=\"lpa-muted\">\n                    Relations médecin-patient\n                </div>\n            </div>\n\n            <div\n                class=\"lpa-stat lpa-clickable\"\n                :class=\"{ 'lpa-stat-warning': pendingPatients > 0 }\"\n                @click=\"tab = 'patients'\"\n            >\n                <div class=\"lpa-stat-label\">\n                    Nouveaux Holters\n                </div>\n\n                <div class=\"lpa-stat-value\">\n                    {{ pendingPatients }}\n                </div>\n\n                <div class=\"lpa-muted\">\n                    Dispositifs à configurer\n                </div>\n            </div>\n\n        </div>\n\n\n        <!-- NAVIGATION -->\n\n        <div class=\"lpa-toolbar\">\n\n            <div class=\"lpa-tabs\">\n\n                <button\n                    :class=\"{ selected: tab === 'doctors' }\"\n                    @click=\"tab = 'doctors'\"\n                >\n                    Médecins\n                </button>\n\n                <button\n                    :class=\"{ selected: tab === 'patients' }\"\n                    @click=\"tab = 'patients'\"\n                >\n                    Patients\n\n                    <span\n                        v-if=\"pendingPatients > 0\"\n                        class=\"lpa-tab-count\"\n                    >\n                        {{ pendingPatients }}\n                    </span>\n                </button>\n\n            </div>\n\n            <div class=\"lpa-actions\">\n\n                <button\n                    class=\"lpa-btn secondary\"\n                    @click=\"loadData\"\n                    :disabled=\"loading\"\n                >\n                    Actualiser\n                </button>\n\n                <button\n                    class=\"lpa-btn secondary\"\n                    @click=\"openDashboard\"\n                >\n                    Dashboard médical →\n                </button>\n\n            </div>\n\n        </div>\n\n\n        <!-- MESSAGES -->\n\n        <div\n            v-if=\"message\"\n            class=\"lpa-message success\"\n        >\n            {{ message }}\n        </div>\n\n        <div\n            v-if=\"error\"\n            class=\"lpa-message error\"\n        >\n            {{ error }}\n        </div>\n\n\n        <!-- =================================================\n             GESTION DES MEDECINS\n             ================================================= -->\n\n        <section\n            v-if=\"tab === 'doctors'\"\n            class=\"lpa-panel\"\n        >\n\n            <div class=\"lpa-panel-header\">\n\n                <div>\n                    <h2>Gestion des médecins</h2>\n\n                    <p>\n                        Comptes et affectations des patients\n                    </p>\n                </div>\n\n                <button\n                    class=\"lpa-btn primary\"\n                    @click=\"newDoctor\"\n                >\n                    + Ajouter un médecin\n                </button>\n\n            </div>\n\n            <div class=\"lpa-table-wrap\">\n\n                <table class=\"lpa-table\">\n\n                    <thead>\n                        <tr>\n                            <th>Identifiant</th>\n                            <th>État</th>\n                            <th>Patients affectés</th>\n                            <th>Actions</th>\n                        </tr>\n                    </thead>\n\n                    <tbody>\n\n                        <tr v-if=\"!doctors.length\">\n                            <td colspan=\"4\" class=\"lpa-empty\">\n                                Aucun médecin enregistré.\n                            </td>\n                        </tr>\n\n                        <tr\n                            v-for=\"doctor in doctors\"\n                            :key=\"doctor.id\"\n                        >\n\n                            <td>\n                                <strong>\n                                    {{ doctor.username }}\n                                </strong>\n                            </td>\n\n                            <td>\n                                <span\n                                    class=\"lpa-badge\"\n                                    :class=\"doctor.actif ? 'active' : 'inactive'\"\n                                >\n                                    {{\n                                        doctor.actif\n                                            ? 'Actif'\n                                            : 'Désactivé'\n                                    }}\n                                </span>\n                            </td>\n\n                            <td>\n\n                                <div class=\"lpa-chips\">\n\n                                    <span\n                                        class=\"lpa-chip\"\n                                        v-for=\"id in doctor.patients\"\n                                        :key=\"id\"\n                                    >\n                                        {{ patientName(id) }}\n                                    </span>\n\n                                    <span\n                                        class=\"lpa-muted\"\n                                        v-if=\"!doctor.patients.length\"\n                                    >\n                                        Aucun patient\n                                    </span>\n\n                                </div>\n\n                            </td>\n\n                            <td>\n\n                                <div class=\"lpa-row-actions\">\n\n                                    <button\n                                        class=\"lpa-btn small secondary\"\n                                        @click=\"editDoctor(doctor)\"\n                                    >\n                                        Modifier\n                                    </button>\n\n                                    <button\n                                        class=\"lpa-btn small secondary\"\n                                        @click=\"editAssignments(doctor)\"\n                                    >\n                                        Affectations\n                                    </button>\n\n                                    <button\n                                        class=\"lpa-btn small secondary\"\n                                        @click=\"editPassword(doctor)\"\n                                    >\n                                        Mot de passe\n                                    </button>\n\n                                </div>\n\n                            </td>\n\n                        </tr>\n\n                    </tbody>\n\n                </table>\n\n            </div>\n\n        </section>\n\n\n        <!-- =================================================\n             GESTION DES PATIENTS\n             ================================================= -->\n\n        <section\n            v-if=\"tab === 'patients'\"\n            class=\"lpa-panel\"\n        >\n\n            <div class=\"lpa-panel-header\">\n\n                <div>\n\n                    <h2>Gestion des patients</h2>\n\n                    <p>\n                        Patients et dispositifs Holter\n                    </p>\n\n                </div>\n\n                <button\n                    class=\"lpa-btn primary\"\n                    @click=\"newPatient\"\n                >\n                    + Ajouter un patient\n                </button>\n\n            </div>\n\n\n            <!-- NOTIFICATION NOUVEAUX HOLTERS -->\n\n            <div\n                v-if=\"pendingPatients > 0\"\n                class=\"lpa-pending-notice\"\n            >\n\n                <div class=\"lpa-pending-icon\">\n                    !\n                </div>\n\n                <div>\n\n                    <strong>\n                        {{ pendingPatients }}\n                        nouveau(x) Holter(s) détecté(s)\n                    </strong>\n\n                    <div class=\"lpa-pending-description\">\n\n                        Configurez les dispositifs détectés\n                        automatiquement, puis affectez-les\n                        aux médecins concernés.\n\n                    </div>\n\n                </div>\n\n            </div>\n\n\n            <div class=\"lpa-table-wrap\">\n\n                <table class=\"lpa-table\">\n\n                    <thead>\n                        <tr>\n                            <th>Patient</th>\n                            <th>Dispositif Holter</th>\n                            <th>État</th>\n                            <th>Médecins</th>\n                            <th>Actions</th>\n                        </tr>\n                    </thead>\n\n                    <tbody>\n\n                        <tr v-if=\"!patients.length\">\n                            <td colspan=\"5\" class=\"lpa-empty\">\n                                Aucun patient enregistré.\n                            </td>\n                        </tr>\n\n                        <tr\n                            v-for=\"patient in patients\"\n                            :key=\"patient.patient_id\"\n                            :class=\"{\n                                'lpa-pending-row':\n                                    patient.configure === 0 && patient.actif\n                            }\"\n                        >\n\n                            <td>\n\n                                <strong>\n                                    {{ patient.nom }}\n                                </strong>\n\n                                <div class=\"lpa-muted\">\n                                    {{ patient.patient_id }}\n                                </div>\n\n                            </td>\n\n                            <td>\n\n                                <span class=\"lpa-device\">\n                                    {{ patient.device_id }}\n                                </span>\n\n                            </td>\n\n                            <td>\n\n                                <span\n                                    class=\"lpa-badge\"\n                                    :class=\"\n                                        !patient.actif\n                                            ? 'inactive'\n                                            : patient.configure === 0\n                                                ? 'pending'\n                                                : 'active'\n                                    \"\n                                >\n                                    {{\n                                        !patient.actif\n                                            ? 'Désactivé'\n                                            : patient.configure === 0\n                                                ? 'À configurer'\n                                                : 'Actif'\n                                    }}\n                                </span>\n\n                            </td>\n\n                            <td>\n\n                                <div class=\"lpa-chips\">\n\n                                    <span\n                                        class=\"lpa-chip\"\n                                        v-for=\"doctor in patientDoctors(patient.patient_id)\"\n                                        :key=\"doctor.id\"\n                                    >\n                                        {{ doctor.username }}\n                                    </span>\n\n                                    <span\n                                        v-if=\"!patientDoctors(patient.patient_id).length\"\n                                        class=\"lpa-muted\"\n                                    >\n                                        Aucun médecin\n                                    </span>\n\n                                </div>\n\n                            </td>\n\n                            <td>\n\n                                <button\n                                    class=\"lpa-btn small\"\n                                    :class=\"\n                                        patient.configure === 0\n                                            ? 'warning'\n                                            : 'secondary'\n                                    \"\n                                    @click=\"editPatient(patient)\"\n                                >\n                                    {{\n                                        patient.configure === 0\n                                            ? 'Configurer'\n                                            : 'Modifier'\n                                    }}\n                                </button>\n\n                            </td>\n\n                        </tr>\n\n                    </tbody>\n\n                </table>\n\n            </div>\n\n        </section>\n\n\n        <!-- =================================================\n             FENETRES MODALES\n             ================================================= -->\n\n        <Teleport to=\"body\">\n\n            <div\n                v-if=\"modal\"\n                class=\"lpa-overlay\"\n                @click.self=\"closeModal\"\n            >\n\n                <div class=\"lpa-modal\">\n\n                    <div class=\"lpa-modal-header\">\n\n                        <h2>{{ modalTitle }}</h2>\n\n                        <button\n                            class=\"lpa-close\"\n                            @click=\"closeModal\"\n                            :disabled=\"saving\"\n                        >\n                            ×\n                        </button>\n\n                    </div>\n\n                    <form @submit.prevent=\"save\">\n\n\n                        <!-- CREATION / MODIFICATION MEDECIN -->\n\n                        <template\n                            v-if=\"\n                                modal === 'doctor-new' ||\n                                modal === 'doctor-edit'\n                            \"\n                        >\n\n                            <label>Identifiant du médecin</label>\n\n                            <input\n                                v-model=\"form.username\"\n                                required\n                                maxlength=\"100\"\n                                placeholder=\"DrDupont\"\n                            >\n\n                            <template v-if=\"modal === 'doctor-new'\">\n\n                                <label>Mot de passe</label>\n\n                                <input\n                                    v-model=\"form.password\"\n                                    type=\"password\"\n                                    autocomplete=\"new-password\"\n                                    minlength=\"12\"\n                                    required\n                                >\n\n                                <div class=\"lpa-muted\">\n                                    12 caractères minimum.\n                                </div>\n\n                                <label>Confirmation</label>\n\n                                <input\n                                    v-model=\"form.confirmPassword\"\n                                    type=\"password\"\n                                    autocomplete=\"new-password\"\n                                    required\n                                >\n\n                            </template>\n\n                            <template v-else>\n\n                                <label class=\"lpa-check\">\n\n                                    <input\n                                        type=\"checkbox\"\n                                        v-model=\"form.actif\"\n                                    >\n\n                                    Compte actif\n\n                                </label>\n\n                            </template>\n\n                        </template>\n\n\n                        <!-- REINITIALISATION MOT DE PASSE -->\n\n                        <template v-if=\"modal === 'password'\">\n\n                            <p>\n                                Réinitialisation du mot de passe de\n                                <strong>{{ form.username }}</strong>.\n                            </p>\n\n                            <label>Nouveau mot de passe</label>\n\n                            <input\n                                v-model=\"form.password\"\n                                type=\"password\"\n                                autocomplete=\"new-password\"\n                                minlength=\"12\"\n                                required\n                            >\n\n                            <label>Confirmation</label>\n\n                            <input\n                                v-model=\"form.confirmPassword\"\n                                type=\"password\"\n                                autocomplete=\"new-password\"\n                                required\n                            >\n\n                            <p class=\"lpa-muted\">\n                                Les anciennes sessions seront invalidées\n                                lors des prochaines vérifications serveur.\n                            </p>\n\n                        </template>\n\n\n                        <!-- AFFECTATIONS -->\n\n                        <template v-if=\"modal === 'assignments'\">\n\n                            <p>\n\n                                Patients affectés à\n\n                                <strong>\n                                    {{ form.username }}\n                                </strong>\n\n                            </p>\n\n                            <div class=\"lpa-assignment-list\">\n\n                                <label\n                                    v-for=\"patient in patients\"\n                                    :key=\"patient.patient_id\"\n                                    class=\"lpa-assignment\"\n                                    :class=\"{\n                                        'lpa-assignment-disabled':\n                                            patient.configure === 0 ||\n                                            !patient.actif\n                                    }\"\n                                >\n\n                                    <input\n                                        type=\"checkbox\"\n                                        :value=\"patient.patient_id\"\n                                        v-model=\"form.patients\"\n                                        :disabled=\"\n                                            (patient.configure === 0 ||\n                                            !patient.actif) &&\n                                            !form.patients.includes(\n                                                patient.patient_id\n                                            )\n                                        \"\n                                    >\n\n                                    <div>\n\n                                        <strong>\n                                            {{ patient.nom }}\n                                        </strong>\n\n                                        <div class=\"lpa-muted\">\n\n                                            {{ patient.device_id }}\n\n                                            {{\n                                                !patient.actif\n                                                    ? ' — Désactivé'\n                                                    : patient.configure === 0\n                                                        ? ' — À configurer'\n                                                        : ''\n                                            }}\n\n                                        </div>\n\n                                    </div>\n\n                                </label>\n\n                            </div>\n\n                            <p class=\"lpa-muted\">\n\n                                {{ form.patients.length }}\n                                patient(s) sélectionné(s).\n\n                            </p>\n\n                        </template>\n\n\n                        <!-- CREATION / MODIFICATION PATIENT -->\n\n                        <template\n                            v-if=\"\n                                modal === 'patient-new' ||\n                                modal === 'patient-edit'\n                            \"\n                        >\n\n                            <div\n                                v-if=\"form.configure === 0\"\n                                class=\"lpa-configure-info\"\n                            >\n\n                                Ce Holter a été détecté automatiquement.\n                                Renseignez le nom du patient pour terminer\n                                sa configuration.\n\n                            </div>\n\n                            <label>Nom du patient</label>\n\n                            <input\n                                v-model=\"form.nom\"\n                                required\n                                maxlength=\"150\"\n                                placeholder=\"Jean Dupont\"\n                            >\n\n                            <label>Identifiant patient</label>\n\n                            <input\n                                v-model=\"form.patient_id\"\n                                placeholder=\"patient-001\"\n                                :disabled=\"modal === 'patient-edit'\"\n                                required\n                            >\n\n                            <label>Identifiant du dispositif TTN</label>\n\n                            <input\n                                v-model=\"form.device_id\"\n                                placeholder=\"holter-001\"\n                                :disabled=\"form.configure === 0\"\n                                required\n                            >\n\n                            <template v-if=\"modal === 'patient-edit'\">\n\n                                <label class=\"lpa-check\">\n\n                                    <input\n                                        type=\"checkbox\"\n                                        v-model=\"form.actif\"\n                                    >\n\n                                    Patient actif\n\n                                </label>\n\n                                <p class=\"lpa-muted\">\n\n                                    La désactivation conserve\n                                    les mesures existantes.\n\n                                </p>\n\n                            </template>\n\n                        </template>\n\n\n                        <!-- ERREURS -->\n\n                        <div\n                            v-if=\"modalError\"\n                            class=\"lpa-message error\"\n                        >\n                            {{ modalError }}\n                        </div>\n\n\n                        <!-- ACTIONS -->\n\n                        <div class=\"lpa-modal-actions\">\n\n                            <button\n                                type=\"button\"\n                                class=\"lpa-btn secondary\"\n                                @click=\"closeModal\"\n                                :disabled=\"saving\"\n                            >\n                                Annuler\n                            </button>\n\n                            <button\n                                type=\"submit\"\n                                class=\"lpa-btn primary\"\n                                :disabled=\"saving\"\n                            >\n                                {{\n                                    saving\n                                        ? 'Enregistrement...'\n                                        : form.configure === 0\n                                            ? 'Configurer le patient'\n                                            : 'Enregistrer'\n                                }}\n                            </button>\n\n                        </div>\n\n                    </form>\n\n                </div>\n\n            </div>\n\n        </Teleport>\n\n    </div>\n\n    <div v-else class=\"lp-admin\">\n\n        {{\n            loading\n                ? 'Chargement...'\n                : error || 'Accès non disponible'\n        }}\n\n    </div>\n</template>\n\n\n<script>\nexport default {\n\n    data() {\n\n        return {\n\n            authorized: false,\n\n            doctors: [],\n            patients: [],\n\n            tab: \"doctors\",\n\n            loading: true,\n            saving: false,\n\n            message: \"\",\n            error: \"\",\n            modalError: \"\",\n\n            modal: null,\n            form: {},\n\n            refreshTimer: null\n        };\n    },\n\n\n    computed: {\n\n        activeDoctors() {\n\n            return this.doctors.filter(\n                d => d.actif === 1\n            ).length;\n        },\n\n\n        activePatients() {\n\n            return this.patients.filter(\n                p => p.actif === 1 &&\n                     p.configure !== 0\n            ).length;\n        },\n\n\n        pendingPatients() {\n\n            return this.patients.filter(\n                p => p.configure === 0 &&\n                     p.actif === 1\n            ).length;\n        },\n\n\n        totalAssignments() {\n\n            return this.doctors.reduce(\n                (sum, doctor) =>\n                    sum + doctor.patients.length,\n                0\n            );\n        },\n\n\n        modalTitle() {\n\n            if (\n                this.modal === \"patient-edit\" &&\n                this.form.configure === 0\n            ) {\n                return \"Configurer le nouveau Holter\";\n            }\n\n            const titles = {\n\n                \"doctor-new\":\n                    \"Ajouter un médecin\",\n\n                \"doctor-edit\":\n                    \"Modifier le médecin\",\n\n                \"password\":\n                    \"Réinitialiser le mot de passe\",\n\n                \"assignments\":\n                    \"Affectation des patients\",\n\n                \"patient-new\":\n                    \"Ajouter un patient\",\n\n                \"patient-edit\":\n                    \"Modifier le patient\"\n            };\n\n            return titles[this.modal] || \"\";\n        }\n\n    },\n\n\n    methods: {\n\n        // =============================================\n        // API\n        // =============================================\n\n        async api(route, method = \"GET\", data = null) {\n\n            const options = {\n\n                method,\n\n                credentials: \"same-origin\",\n\n                cache: \"no-store\",\n\n                headers: {\n                    \"Accept\": \"application/json\",\n                    \"X-LoRaPulse-Request\": \"admin\"\n                }\n            };\n\n            if (data !== null) {\n\n                options.headers[\"Content-Type\"] =\n                    \"application/json\";\n\n                options.body = JSON.stringify(data);\n            }\n\n            const response = await fetch(\n\n                \"/dashboard/api/admin/\" + route,\n\n                options\n            );\n\n            if (response.status === 401) {\n\n                window.location.href =\n                    \"/dashboard/login\";\n\n                throw new Error(\"Session expirée\");\n            }\n\n            if (response.status === 404) {\n\n                const result = await response\n                    .json()\n                    .catch(() => ({}));\n\n                throw new Error(\n                    result.error || \"Ressource introuvable\"\n                );\n            }\n\n            const result = await response\n                .json()\n                .catch(() => ({}));\n\n            if (!response.ok) {\n\n                throw new Error(\n                    result.error || \"Erreur serveur\"\n                );\n            }\n\n            return result;\n        },\n\n\n        // =============================================\n        // INITIALISATION\n        // =============================================\n\n        async initialize() {\n\n            try {\n\n                const response = await fetch(\n\n                    \"/dashboard/api/me\",\n\n                    {\n                        credentials: \"same-origin\",\n                        cache: \"no-store\"\n                    }\n                );\n\n                if (response.status === 401) {\n\n                    window.location.href =\n                        \"/dashboard/login\";\n\n                    return;\n                }\n\n                if (!response.ok) {\n\n                    throw new Error(\n                        \"Accès non autorisé\"\n                    );\n                }\n\n                const user = await response.json();\n\n                if (user.role !== \"admin\") {\n\n                    window.location.href =\n                        \"/dashboard/patients\";\n\n                    return;\n                }\n\n                this.authorized = true;\n\n                await this.loadData();\n\n            } catch (error) {\n\n                this.error = error.message;\n\n            } finally {\n\n                this.loading = false;\n            }\n        },\n\n\n        // =============================================\n        // CHARGEMENT DES DONNEES\n        // =============================================\n\n        async loadData() {\n\n            this.loading = true;\n            this.error = \"\";\n\n            try {\n\n                const [doctors, patients] =\n                    await Promise.all([\n\n                        this.api(\"doctors\"),\n\n                        this.api(\"patients\")\n\n                    ]);\n\n                this.doctors = doctors;\n\n                this.patients = patients.sort(\n                    (a, b) => {\n\n                        const priority = p =>\n                            p.actif === 1 &&\n                            p.configure === 0\n                                ? 0\n                                : p.actif === 1\n                                    ? 1\n                                    : 2;\n\n                        return (\n                            priority(a) - priority(b) ||\n                            a.nom.localeCompare(b.nom, \"fr\")\n                        );\n                    }\n                );\n\n            } catch (error) {\n\n                this.error = error.message;\n\n            } finally {\n\n                this.loading = false;\n            }\n        },\n\n\n        // =============================================\n        // OUTILS\n        // =============================================\n\n        patientName(id) {\n\n            const patient = this.patients.find(\n                p => p.patient_id === id\n            );\n\n            return patient ? patient.nom : id;\n        },\n\n\n        patientDoctors(id) {\n\n            return this.doctors.filter(\n                d => d.patients.includes(id)\n            );\n        },\n\n\n        openDashboard() {\n\n            window.location.href =\n                \"/dashboard/patients\";\n        },\n\n\n        // =============================================\n        // MODALES\n        // =============================================\n\n        openModal(type, form) {\n\n            this.modalError = \"\";\n            this.message = \"\";\n\n            this.form = form;\n\n            this.modal = type;\n        },\n\n\n        closeModal() {\n\n            if (this.saving) return;\n\n            this.modal = null;\n            this.form = {};\n            this.modalError = \"\";\n        },\n\n\n        // =============================================\n        // MEDECINS\n        // =============================================\n\n        newDoctor() {\n\n            this.openModal(\n                \"doctor-new\",\n                {\n                    username: \"\",\n                    password: \"\",\n                    confirmPassword: \"\"\n                }\n            );\n        },\n\n\n        editDoctor(doctor) {\n\n            this.openModal(\n                \"doctor-edit\",\n                {\n                    id: doctor.id,\n\n                    username: doctor.username,\n\n                    actif: Boolean(doctor.actif)\n                }\n            );\n        },\n\n\n        editPassword(doctor) {\n\n            this.openModal(\n                \"password\",\n                {\n                    id: doctor.id,\n\n                    username: doctor.username,\n\n                    password: \"\",\n\n                    confirmPassword: \"\"\n                }\n            );\n        },\n\n\n        editAssignments(doctor) {\n\n            this.openModal(\n                \"assignments\",\n                {\n                    id: doctor.id,\n\n                    username: doctor.username,\n\n                    patients: [...doctor.patients]\n                }\n            );\n        },\n\n\n        // =============================================\n        // PATIENTS\n        // =============================================\n\n        newPatient() {\n\n            this.openModal(\n                \"patient-new\",\n                {\n                    nom: \"\",\n\n                    patient_id: \"\",\n\n                    device_id: \"\",\n\n                    configure: 1\n                }\n            );\n        },\n\n\n        editPatient(patient) {\n\n            this.openModal(\n                \"patient-edit\",\n                {\n                    nom:\n                        patient.configure === 0\n                            ? \"\"\n                            : patient.nom,\n\n                    patient_id:\n                        patient.patient_id,\n\n                    device_id:\n                        patient.device_id,\n\n                    actif:\n                        Boolean(patient.actif),\n\n                    configure:\n                        patient.configure\n                }\n            );\n        },\n\n\n        // =============================================\n        // ENREGISTREMENT\n        // =============================================\n\n        async save() {\n\n            if (this.saving) return;\n\n            this.saving = true;\n            this.modalError = \"\";\n\n            try {\n\n                switch (this.modal) {\n\n\n                    // CREER MEDECIN\n\n                    case \"doctor-new\":\n\n                        if (\n                            this.form.password !==\n                            this.form.confirmPassword\n                        ) {\n\n                            throw new Error(\n                                \"Les mots de passe ne correspondent pas\"\n                            );\n                        }\n\n                        await this.api(\n\n                            \"doctors\",\n\n                            \"POST\",\n\n                            {\n                                username:\n                                    this.form.username,\n\n                                password:\n                                    this.form.password\n                            }\n                        );\n\n                        break;\n\n\n                    // MODIFIER MEDECIN\n\n                    case \"doctor-edit\":\n\n                        await this.api(\n\n                            \"doctors/update\",\n\n                            \"POST\",\n\n                            {\n                                id:\n                                    this.form.id,\n\n                                username:\n                                    this.form.username,\n\n                                actif:\n                                    this.form.actif\n                            }\n                        );\n\n                        break;\n\n\n                    // MOT DE PASSE\n\n                    case \"password\":\n\n                        if (\n                            this.form.password !==\n                            this.form.confirmPassword\n                        ) {\n\n                            throw new Error(\n                                \"Les mots de passe ne correspondent pas\"\n                            );\n                        }\n\n                        await this.api(\n\n                            \"doctors/password\",\n\n                            \"POST\",\n\n                            {\n                                id:\n                                    this.form.id,\n\n                                password:\n                                    this.form.password\n                            }\n                        );\n\n                        break;\n\n\n                    // AFFECTATIONS\n\n                    case \"assignments\":\n\n                        await this.api(\n\n                            \"doctors/assignments\",\n\n                            \"POST\",\n\n                            {\n                                id:\n                                    this.form.id,\n\n                                patients:\n                                    this.form.patients\n                            }\n                        );\n\n                        break;\n\n\n                    // CREER PATIENT\n\n                    case \"patient-new\":\n\n                        await this.api(\n\n                            \"patients\",\n\n                            \"POST\",\n\n                            {\n                                nom:\n                                    this.form.nom,\n\n                                patient_id:\n                                    this.form.patient_id,\n\n                                device_id:\n                                    this.form.device_id\n                            }\n                        );\n\n                        break;\n\n\n                    // MODIFIER / CONFIGURER PATIENT\n\n                    case \"patient-edit\":\n\n                        await this.api(\n\n                            \"patients/update\",\n\n                            \"POST\",\n\n                            {\n                                nom:\n                                    this.form.nom,\n\n                                patient_id:\n                                    this.form.patient_id,\n\n                                device_id:\n                                    this.form.device_id,\n\n                                actif:\n                                    this.form.actif\n                            }\n                        );\n\n                        break;\n                }\n\n                const configured =\n                    this.modal === \"patient-edit\" &&\n                    this.form.configure === 0;\n\n                this.saving = false;\n\n                this.closeModal();\n\n                this.message = configured\n\n                    ? \"Nouveau Holter configuré avec succès.\"\n\n                    : \"Modification enregistrée avec succès.\";\n\n                await this.loadData();\n\n            } catch (error) {\n\n                this.modalError = error.message;\n\n            } finally {\n\n                this.saving = false;\n            }\n        }\n\n    },\n\n\n    // =============================================\n    // ACTUALISATION AUTOMATIQUE\n    // =============================================\n\n    mounted() {\n\n        this.initialize();\n\n        this.refreshTimer = setInterval(() => {\n\n            if (\n                this.authorized &&\n                !this.modal &&\n                !this.saving &&\n                !this.loading\n            ) {\n\n                this.loadData();\n            }\n\n        }, 15000);\n    },\n\n\n    beforeUnmount() {\n\n        clearInterval(this.refreshTimer);\n    }\n\n};\n</script>\n\n\n<style>\n\n/* ===================================================\n   INTERFACE GENERALE\n   =================================================== */\n\n.lp-admin {\n    color: #e8fff1;\n    padding: 18px;\n    font-family: inherit;\n    width: 100%;\n    box-sizing: border-box;\n}\n\n.lpa-muted {\n    color: #8ea899;\n    font-size: 13px;\n}\n\n\n/* ===================================================\n   STATISTIQUES\n   =================================================== */\n\n.lpa-stats {\n    display: grid;\n    grid-template-columns: repeat(4, minmax(0, 1fr));\n    gap: 18px;\n    margin-bottom: 24px;\n}\n\n.lpa-stat {\n    padding: 24px;\n    border-radius: 16px;\n    background:\n        linear-gradient(\n            145deg,\n            #142019,\n            #0b100d\n        );\n    border: 1px solid #244032;\n}\n\n.lpa-stat-label {\n    color: #a7beaf;\n    font-size: 15px;\n    font-weight: 600;\n}\n\n.lpa-stat-value {\n    font-size: 46px;\n    font-weight: 900;\n    color: #19c37d;\n    margin: 8px 0;\n}\n\n.lpa-clickable {\n    cursor: pointer;\n    transition: border-color 0.2s;\n}\n\n.lpa-clickable:hover {\n    border-color: #19c37d;\n}\n\n.lpa-stat-warning {\n    border-color: rgba(255,183,77,0.45);\n    background:\n        linear-gradient(\n            145deg,\n            #261e12,\n            #10100c\n        );\n}\n\n.lpa-stat-warning .lpa-stat-value {\n    color: #ffb74d;\n}\n\n\n/* ===================================================\n   NAVIGATION\n   =================================================== */\n\n.lpa-toolbar {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    flex-wrap: wrap;\n    gap: 14px;\n    margin-bottom: 20px;\n}\n\n.lpa-tabs {\n    display: flex;\n    gap: 6px;\n    padding: 5px;\n    border-radius: 12px;\n    background: #080d0a;\n    border: 1px solid #233a2e;\n}\n\n.lpa-tabs button {\n    display: flex;\n    align-items: center;\n    gap: 9px;\n    background: transparent;\n    color: #8ea899;\n    padding: 10px 24px;\n    border: none;\n    border-radius: 8px;\n    font-weight: 700;\n    cursor: pointer;\n}\n\n.lpa-tabs button.selected {\n    background: #19c37d;\n    color: #06160d;\n}\n\n.lpa-tab-count {\n    min-width: 20px;\n    height: 20px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    border-radius: 20px;\n    padding: 0 5px;\n    background: #ffb74d;\n    color: #251807;\n    font-size: 11px;\n    font-weight: 900;\n}\n\n.lpa-actions,\n.lpa-row-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 8px;\n}\n\n\n/* ===================================================\n   BOUTONS\n   =================================================== */\n\n.lpa-btn {\n    border: none;\n    border-radius: 8px;\n    padding: 12px 17px;\n    font-weight: 700;\n    font-size: 14px;\n    cursor: pointer;\n    transition: background 0.15s;\n}\n\n.lpa-btn.primary {\n    background: #19c37d;\n    color: #06160d;\n}\n\n.lpa-btn.primary:hover {\n    background: #28db91;\n}\n\n.lpa-btn.secondary {\n    background: #122019;\n    color: #a7edc7;\n    border: 1px solid #2b4938;\n}\n\n.lpa-btn.secondary:hover {\n    background: #1d3427;\n}\n\n.lpa-btn.warning {\n    background: #ffb74d;\n    color: #271a08;\n}\n\n.lpa-btn.warning:hover {\n    background: #ffcc80;\n}\n\n.lpa-btn.small {\n    padding: 8px 11px;\n    font-size: 12px;\n}\n\n.lpa-btn:disabled {\n    opacity: 0.5;\n    cursor: not-allowed;\n}\n\n\n/* ===================================================\n   PANNEAUX\n   =================================================== */\n\n.lpa-panel {\n    border: 1px solid #244032;\n    border-radius: 16px;\n    background: #0c130f;\n    overflow: hidden;\n}\n\n.lpa-panel-header {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    gap: 20px;\n    padding: 24px;\n    flex-wrap: wrap;\n}\n\n.lpa-panel-header h2 {\n    font-size: 23px;\n    margin: 0;\n}\n\n.lpa-panel-header p {\n    margin: 6px 0 0;\n    color: #8ea899;\n}\n\n\n/* ===================================================\n   NOUVEAUX HOLTERS\n   =================================================== */\n\n.lpa-pending-notice {\n    display: flex;\n    align-items: center;\n    gap: 15px;\n    margin: 0 24px 24px;\n    padding: 16px;\n    border-radius: 10px;\n    background: rgba(255,183,77,0.07);\n    border: 1px solid rgba(255,183,77,0.28);\n    color: #ffb74d;\n}\n\n.lpa-pending-icon {\n    width: 32px;\n    height: 32px;\n    flex-shrink: 0;\n    display: flex;\n    justify-content: center;\n    align-items: center;\n    border-radius: 50%;\n    background: #ffb74d;\n    color: #201408;\n    font-size: 20px;\n    font-weight: 900;\n}\n\n.lpa-pending-description {\n    font-size: 13px;\n    color: #c9b89d;\n    margin-top: 5px;\n}\n\n.lpa-configure-info {\n    padding: 14px;\n    margin-bottom: 20px;\n    background: rgba(255,183,77,0.08);\n    border: 1px solid rgba(255,183,77,0.25);\n    border-radius: 9px;\n    color: #ffcb82;\n    font-size: 14px;\n    line-height: 1.5;\n}\n\n\n/* ===================================================\n   TABLEAUX\n   =================================================== */\n\n.lpa-table-wrap {\n    overflow-x: auto;\n}\n\n.lpa-table {\n    border-collapse: collapse;\n    width: 100%;\n}\n\n.lpa-table th {\n    text-align: left;\n    padding: 15px 20px;\n    font-size: 13px;\n    color: #92ae9d;\n    background: #101c15;\n    white-space: nowrap;\n}\n\n.lpa-table td {\n    padding: 20px;\n    border-top: 1px solid #203329;\n    vertical-align: middle;\n}\n\n.lpa-table tbody tr:hover {\n    background: #111d16;\n}\n\n.lpa-table .lpa-pending-row {\n    background: rgba(255,183,77,0.035);\n}\n\n.lpa-table .lpa-pending-row:hover {\n    background: rgba(255,183,77,0.07);\n}\n\n.lpa-empty {\n    text-align: center;\n    color: #8ea899;\n}\n\n.lpa-device {\n    font-family: monospace;\n    font-size: 13px;\n    color: #a9c5b5;\n}\n\n.lpa-chips {\n    display: flex;\n    gap: 6px;\n    flex-wrap: wrap;\n}\n\n.lpa-chip {\n    background: #183527;\n    border: 1px solid #28513d;\n    border-radius: 6px;\n    color: #9deac0;\n    padding: 5px 9px;\n    font-size: 12px;\n    white-space: nowrap;\n}\n\n.lpa-badge {\n    display: inline-block;\n    border-radius: 20px;\n    padding: 6px 11px;\n    font-size: 12px;\n    font-weight: 700;\n    white-space: nowrap;\n}\n\n.lpa-badge.active {\n    color: #39d98a;\n    background: rgba(25,195,125,0.12);\n}\n\n.lpa-badge.inactive {\n    color: #ff7777;\n    background: rgba(255,82,82,0.12);\n}\n\n.lpa-badge.pending {\n    color: #ffb74d;\n    background: rgba(255,183,77,0.12);\n}\n\n\n/* ===================================================\n   MESSAGES\n   =================================================== */\n\n.lpa-message {\n    padding: 12px 16px;\n    border-radius: 9px;\n    margin: 14px 0;\n    font-size: 14px;\n}\n\n.lpa-message.success {\n    color: #39d98a;\n    background: rgba(25,195,125,0.10);\n    border: 1px solid rgba(25,195,125,0.25);\n}\n\n.lpa-message.error {\n    color: #ff8282;\n    background: rgba(255,82,82,0.10);\n    border: 1px solid rgba(255,82,82,0.25);\n}\n\n\n/* ===================================================\n   MODALES\n   =================================================== */\n\n.lpa-overlay {\n    position: fixed;\n    inset: 0;\n    z-index: 9999;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    background: rgba(0,0,0,0.75);\n    backdrop-filter: blur(5px);\n    padding: 20px;\n}\n\n.lpa-modal {\n    box-sizing: border-box;\n    width: 520px;\n    max-width: 100%;\n    max-height: 90vh;\n    overflow-y: auto;\n    background: #0d1611;\n    border: 1px solid #315541;\n    border-radius: 18px;\n    padding: 28px;\n    color: #e8fff1;\n    box-shadow: 0 25px 80px rgba(0,0,0,0.6);\n}\n\n.lpa-modal-header {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    margin-bottom: 22px;\n}\n\n.lpa-modal-header h2 {\n    margin: 0;\n    font-size: 23px;\n}\n\n.lpa-close {\n    color: #a9c5b5;\n    background: transparent;\n    border: none;\n    font-size: 30px;\n    cursor: pointer;\n}\n\n.lpa-modal form > label {\n    display: block;\n    font-size: 14px;\n    font-weight: 700;\n    margin: 18px 0 8px;\n}\n\n.lpa-modal input:not([type=\"checkbox\"]) {\n    width: 100%;\n    box-sizing: border-box;\n    color: #e8fff1;\n    background: #080e0a;\n    border: 1px solid #2a4736;\n    border-radius: 8px;\n    outline: none;\n    padding: 13px;\n    font-size: 15px;\n}\n\n.lpa-modal input:focus {\n    border-color: #19c37d;\n}\n\n.lpa-modal input:disabled {\n    opacity: 0.5;\n}\n\n.lpa-modal input[type=\"checkbox\"] {\n    accent-color: #19c37d;\n    width: 19px;\n    height: 19px;\n    flex-shrink: 0;\n}\n\n.lpa-modal .lpa-check {\n    display: flex;\n    align-items: center;\n    gap: 12px;\n}\n\n.lpa-modal-actions {\n    display: flex;\n    justify-content: flex-end;\n    gap: 10px;\n    margin-top: 28px;\n}\n\n\n/* ===================================================\n   AFFECTATIONS\n   =================================================== */\n\n.lpa-assignment-list {\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n    max-height: 350px;\n    overflow-y: auto;\n    margin: 18px 0;\n}\n\n.lpa-assignment {\n    display: flex;\n    align-items: center;\n    gap: 14px;\n    background: #121f17;\n    border: 1px solid #294434;\n    border-radius: 10px;\n    padding: 14px;\n    cursor: pointer;\n}\n\n.lpa-assignment:hover {\n    background: #192b20;\n}\n\n.lpa-assignment-disabled {\n    opacity: 0.5;\n}\n\n\n/* ===================================================\n   RESPONSIVE\n   =================================================== */\n\n@media (max-width: 1100px) {\n\n    .lpa-stats {\n        grid-template-columns:\n            repeat(2, minmax(0, 1fr));\n    }\n}\n\n@media (max-width: 600px) {\n\n    .lp-admin {\n        padding: 8px;\n    }\n\n    .lpa-stats {\n        grid-template-columns: 1fr;\n    }\n\n    .lpa-panel-header {\n        padding: 16px;\n    }\n\n    .lpa-table td,\n    .lpa-table th {\n        padding: 12px;\n    }\n\n    .lpa-modal {\n        padding: 20px;\n    }\n}\n\n</style>",
+    "storeOutMessages": true,
+    "passthru": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 600,
+    "y": 260,
+    "wires": [
+      []
+    ]
+  }
+]
