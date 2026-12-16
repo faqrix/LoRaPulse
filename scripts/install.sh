@@ -5,27 +5,10 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPONENT="${1:-}"
 case "$COMPONENT" in doctor-dashboard|raspberry) ;; *) echo 'Usage: install.sh doctor-dashboard|raspberry [runtime-directory]' >&2; exit 2;; esac
 RUNTIME="${2:-$HOME/.local/share/lorapulse/$COMPONENT}"
-for cmd in node npm node-red python3 sqlite3; do command -v "$cmd" >/dev/null || { echo "Missing: $cmd" >&2; exit 1; }; done
+for cmd in node npm node-red python3; do command -v "$cmd" >/dev/null || { echo "Missing: $cmd" >&2; exit 1; }; done
 node -e 'if (+process.versions.node.split(".")[0] < 22) process.exit(1)' || { echo 'Node.js >= 22 required'; exit 1; }
-if [ -e "$RUNTIME" ]; then echo "Directory already exists; choose a fresh directory: $RUNTIME" >&2; exit 1; fi
-mkdir -p "$RUNTIME/database"
+python3 "$ROOT/scripts/prepare-runtime.py" "$COMPONENT" "$RUNTIME" --serial "${LORAPULSE_SERIAL_PORT:-/dev/serial/by-id/usb-Arduino_LLC_Arduino_Leonardo-if00}"
 RUNTIME="$(cd "$RUNTIME" && pwd)"
-cp "$ROOT/$COMPONENT/"{package.json,package-lock.json,flows.json} "$RUNTIME/"
-cp "$ROOT/$COMPONENT/settings.example.js" "$RUNTIME/settings.js"
-if [ "$COMPONENT" = doctor-dashboard ]; then
-    cp -r "$ROOT/$COMPONENT/lorapulse" "$RUNTIME/"
-    python3 "$ROOT/database/generate_demo.py" --days 365 --output "$RUNTIME/database/holter.db"
-else
-    sqlite3 "$RUNTIME/database/holter.db" < "$ROOT/raspberry/schema.sql"
-fi
-python3 - "$RUNTIME" <<'PY'
-import json,sys
-from pathlib import Path
-p=Path(sys.argv[1]); f=p/'flows.json'; nodes=json.loads(f.read_text())
-for n in nodes:
-    if n['type']=='sqlitedb': n['db']=str(p/'database/holter.db')
-f.write_text(json.dumps(nodes,ensure_ascii=False,indent=2)+'\n')
-PY
 cd "$RUNTIME"
 npm ci
 # Read passwords from the terminal without putting them in shell history or argv.

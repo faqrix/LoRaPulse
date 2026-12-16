@@ -24,11 +24,42 @@
     "env": []
   },
   {
+    "id": "5bc7a5680a1c4509",
+    "type": "tab",
+    "label": "Configuration LoRaWAN V2",
+    "disabled": false,
+    "info": "Downlink et ACK applicatif."
+  },
+  {
+    "id": "a1618b8c212e4d9b",
+    "type": "group",
+    "z": "c50833bd5072bd58",
+    "name": "DÉMONSTRATION — 3 Holters simulés (x20)",
+    "style": {
+      "label": true,
+      "stroke": "#69be83",
+      "fill": "#dcefe1",
+      "fill-opacity": "0.4",
+      "label-position": "nw",
+      "color": "#346342"
+    },
+    "nodes": [
+      "202c501f8d8641a0",
+      "526a007ba32a4b86",
+      "d35f293b70ff454b",
+      "4d05e79806124ab8"
+    ],
+    "x": 64,
+    "y": 739,
+    "w": 662,
+    "h": 202
+  },
+  {
     "id": "ff76f37f6c83e85f",
     "type": "mqtt-broker",
     "name": "TTN MQTT (à configurer)",
     "broker": "eu1.cloud.thethings.network",
-    "port": 8883,
+    "port": "8883",
     "clientid": "",
     "autoConnect": false,
     "usetls": true,
@@ -52,8 +83,7 @@
     "willPayload": "",
     "willMsg": {},
     "userProps": "",
-    "sessionExpiry": "",
-    "tls": ""
+    "sessionExpiry": ""
   },
   {
     "id": "9f1dd8594eab1be6",
@@ -64,7 +94,9 @@
     "includeClientData": true,
     "acceptsClientConfig": [
       "ui-notification",
-      "ui-control"
+      "ui-control",
+      "ui-template",
+      "ui-chart"
     ],
     "showPathInSidebar": false,
     "headerContent": "none",
@@ -144,7 +176,7 @@
     "width": "24",
     "height": "2",
     "order": 1,
-    "showTitle": true,
+    "showTitle": false,
     "className": "",
     "visible": "true",
     "disabled": "false",
@@ -258,8 +290,8 @@
     "sqlquery": "msg.topic",
     "sql": "",
     "name": "Base Historique ",
-    "x": 1160,
-    "y": 680,
+    "x": 1380,
+    "y": 520,
     "wires": [
       [
         "0331946d4a2b8d13"
@@ -271,21 +303,21 @@
     "type": "function",
     "z": "05a820989e521070",
     "name": "Navigation",
-    "func": "// =====================================================\n// SESSION CLIENT\n// =====================================================\n\nconst socketId =\n    msg._client?.socketId;\n\n\nif (!socketId) {\n    return [null, null];\n}\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId];\n\n\nif (!session) {\n    return [null, null];\n}\n\n\nconst patientId =\n    session.patient_id;\n\n\nconst type =\n    session.periodeType || \"day\";\n\n\nconst date =\n    new Date(\n        session.dateReference ||\n        Date.now()\n    );\n\n\nif (\n    !patientId ||\n    !/^[a-zA-Z0-9._:-]+$/.test(patientId)\n) {\n    return [null, null];\n}\n\n\n// =====================================================\n// CALCUL DE LA PERIODE\n// =====================================================\n\nlet debut;\nlet fin;\nlet label;\n\n\n// -----------------------------------------------------\n// JOUR\n// -----------------------------------------------------\n\nif (type === \"day\") {\n\n    debut =\n        new Date(\n            date.getFullYear(),\n            date.getMonth(),\n            date.getDate()\n        );\n\n\n    fin =\n        new Date(debut);\n\n\n    fin.setDate(\n        fin.getDate() + 1\n    );\n\n\n    label =\n        debut.toLocaleDateString(\n            \"fr-FR\",\n            {\n                weekday: \"long\",\n                day: \"numeric\",\n                month: \"long\",\n                year: \"numeric\"\n            }\n        );\n}\n\n\n// -----------------------------------------------------\n// SEMAINE\n// -----------------------------------------------------\n\nelse if (type === \"week\") {\n\n    debut =\n        new Date(\n            date.getFullYear(),\n            date.getMonth(),\n            date.getDate()\n        );\n\n\n    let jour =\n        debut.getDay();\n\n\n    let decalage =\n        jour === 0\n            ? -6\n            : 1 - jour;\n\n\n    debut.setDate(\n        debut.getDate() +\n        decalage\n    );\n\n\n    fin =\n        new Date(debut);\n\n\n    fin.setDate(\n        fin.getDate() + 7\n    );\n\n\n    let dernierJour =\n        new Date(fin);\n\n\n    dernierJour.setDate(\n        dernierJour.getDate() - 1\n    );\n\n\n    label =\n        debut.toLocaleDateString(\n            \"fr-FR\",\n            {\n                day: \"numeric\",\n                month: \"short\"\n            }\n        )\n        +\n        \" - \"\n        +\n        dernierJour.toLocaleDateString(\n            \"fr-FR\",\n            {\n                day: \"numeric\",\n                month: \"short\",\n                year: \"numeric\"\n            }\n        );\n}\n\n\n// -----------------------------------------------------\n// MOIS\n// -----------------------------------------------------\n\nelse if (type === \"month\") {\n\n    debut =\n        new Date(\n            date.getFullYear(),\n            date.getMonth(),\n            1\n        );\n\n\n    fin =\n        new Date(\n            date.getFullYear(),\n            date.getMonth() + 1,\n            1\n        );\n\n\n    label =\n        debut.toLocaleDateString(\n            \"fr-FR\",\n            {\n                month: \"long\",\n                year: \"numeric\"\n            }\n        );\n}\n\n\n// -----------------------------------------------------\n// ANNEE\n// -----------------------------------------------------\n\nelse {\n\n    debut =\n        new Date(\n            date.getFullYear(),\n            0,\n            1\n        );\n\n\n    fin =\n        new Date(\n            date.getFullYear() + 1,\n            0,\n            1\n        );\n\n\n    label =\n        String(\n            date.getFullYear()\n        );\n}\n\n\n// =====================================================\n// TIMESTAMPS\n// =====================================================\n\nconst debutMs =\n    debut.getTime();\n\n\nconst finMs =\n    fin.getTime();\n\n\n// =====================================================\n// SQL\n// =====================================================\n\nlet bpmSQL;\nlet alertSQL;\n\n\n// =====================================================\n// JOUR\n// =====================================================\n\nif (type === \"day\") {\n\n    bpmSQL = `\n\n        SELECT\n            'bpm' AS type,\n            timestamp,\n            bpm,\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n    `;\n\n\n    alertSQL = `\n\n        SELECT\n            'alerte' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            NULL AS bpm,\n\n            SUM(\n                CASE\n                    WHEN alerte = 1\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_hautes,\n\n            SUM(\n                CASE\n                    WHEN alerte = 2\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m-%d %H',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n}\n\n\n// =====================================================\n// SEMAINE\n// =====================================================\n\nelse if (type === \"week\") {\n\n    bpmSQL = `\n\n        SELECT\n            'bpm' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            AVG(bpm)\n                AS bpm,\n\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            CAST(\n                timestamp / 1800000\n                AS INTEGER\n            )\n\n    `;\n\n\n    alertSQL = `\n\n        SELECT\n            'alerte' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            NULL AS bpm,\n\n            SUM(\n                CASE\n                    WHEN alerte = 1\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_hautes,\n\n            SUM(\n                CASE\n                    WHEN alerte = 2\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m-%d',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n}\n\n\n// =====================================================\n// MOIS\n// =====================================================\n\nelse if (type === \"month\") {\n\n    bpmSQL = `\n\n        SELECT\n            'bpm' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            AVG(bpm)\n                AS bpm,\n\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            CAST(\n                timestamp / 3600000\n                AS INTEGER\n            )\n\n    `;\n\n\n    alertSQL = `\n\n        SELECT\n            'alerte' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            NULL AS bpm,\n\n            SUM(\n                CASE\n                    WHEN alerte = 1\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_hautes,\n\n            SUM(\n                CASE\n                    WHEN alerte = 2\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m-%d',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n}\n\n\n// =====================================================\n// ANNEE\n// =====================================================\n\nelse {\n\n    bpmSQL = `\n\n        SELECT\n            'bpm' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            AVG(bpm)\n                AS bpm,\n\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m-%d',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n\n\n    alertSQL = `\n\n        SELECT\n            'alerte' AS type,\n\n            MIN(timestamp)\n                AS timestamp,\n\n            NULL AS bpm,\n\n            SUM(\n                CASE\n                    WHEN alerte = 1\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_hautes,\n\n            SUM(\n                CASE\n                    WHEN alerte = 2\n                    THEN 1\n                    ELSE 0\n                END\n            ) AS alertes_basses\n\n        FROM mesures\n\n        WHERE patient_id =\n            '${patientId}'\n\n        AND timestamp >=\n            ${debutMs}\n\n        AND timestamp <\n            ${finMs}\n\n        GROUP BY\n            strftime(\n                '%Y-%m',\n                timestamp / 1000,\n                'unixepoch',\n                'localtime'\n            )\n\n    `;\n}\n\n\n// =====================================================\n// MESSAGE SQL\n// =====================================================\n\nlet msgSQL = {\n\n    ...msg,\n\n    topic: `\n\n        ${bpmSQL}\n\n        UNION ALL\n\n        ${alertSQL}\n\n        ORDER BY timestamp ASC;\n\n    `\n};\n\n\n// =====================================================\n// LABEL PERIODE\n// =====================================================\n\nlet msgLabel = {\n\n    ...msg,\n\n    payload:\n        label\n\n};\n\n\nreturn [\n    msgSQL,\n    msgLabel\n];",
+    "func": "// LoRaPulse V2.2 : vérifier la session réelle du socket.\nconst __lpSecurity = global.get(\"lorapulseConfig\");\nconst __lpSocket = msg._client?.socketId;\nconst __lpUser = await __lpSecurity?.socketUser(__lpSocket);\nif (!__lpUser) return [null,null];\nmsg._client = {socketId: __lpSocket};\n// =====================================================\n// SESSION CLIENT\n// =====================================================\n\nconst socketId = msg._client?.socketId;\nconst sessions = flow.get(\"patientSessions\") || {};\nconst session = sessions[socketId];\n\nif (!socketId || !session) {\n    return [null, null];\n}\n\nconst patientId = session.patient_id;\nif (!__lpUser.patients.includes(patientId)) return [null,null];\nconst type = session.periodeType || \"day\";\n\nif (\n    typeof patientId !== \"string\" ||\n    !/^[a-zA-Z0-9._:-]+$/.test(patientId)\n) {\n    return [null, null];\n}\n\nconst date = new Date(\n    session.dateReference || Date.now()\n);\n\n\n// =====================================================\n// VARIABLES\n// =====================================================\n\nlet debut;\nlet fin;\nlet label;\n\n// 0 = mesures individuelles\nlet intervalleBpm = 0;\n\n// hour / day / month\nlet regroupementAlertes = \"hour\";\n\n\n// =====================================================\n// JOUR\n// =====================================================\n\nif (type === \"day\") {\n\n    debut = new Date(\n        date.getFullYear(),\n        date.getMonth(),\n        date.getDate()\n    );\n\n    fin = new Date(debut);\n    fin.setDate(fin.getDate() + 1);\n\n    label = debut.toLocaleDateString(\"fr-FR\", {\n        weekday: \"long\",\n        day: \"numeric\",\n        month: \"long\",\n        year: \"numeric\"\n    });\n\n    intervalleBpm = 0;\n    regroupementAlertes = \"hour\";\n}\n\n\n// =====================================================\n// SEMAINE\n// =====================================================\n\nelse if (type === \"week\") {\n\n    debut = new Date(\n        date.getFullYear(),\n        date.getMonth(),\n        date.getDate()\n    );\n\n    const jour = debut.getDay();\n\n    debut.setDate(\n        debut.getDate() +\n        (jour === 0 ? -6 : 1 - jour)\n    );\n\n    fin = new Date(debut);\n    fin.setDate(fin.getDate() + 7);\n\n    const dernierJour = new Date(fin);\n    dernierJour.setDate(dernierJour.getDate() - 1);\n\n    label =\n        debut.toLocaleDateString(\"fr-FR\", {\n            day: \"numeric\",\n            month: \"short\"\n        }) +\n        \" - \" +\n        dernierJour.toLocaleDateString(\"fr-FR\", {\n            day: \"numeric\",\n            month: \"short\",\n            year: \"numeric\"\n        });\n\n    intervalleBpm = 1800000;\n    regroupementAlertes = \"day\";\n}\n\n\n// =====================================================\n// MOIS\n// =====================================================\n\nelse if (type === \"month\") {\n\n    debut = new Date(\n        date.getFullYear(),\n        date.getMonth(),\n        1\n    );\n\n    fin = new Date(\n        date.getFullYear(),\n        date.getMonth() + 1,\n        1\n    );\n\n    label = debut.toLocaleDateString(\"fr-FR\", {\n        month: \"long\",\n        year: \"numeric\"\n    });\n\n    intervalleBpm = 3600000;\n    regroupementAlertes = \"day\";\n}\n\n\n// =====================================================\n// ANNEE\n// =====================================================\n\nelse if (type === \"year\") {\n\n    debut = new Date(date.getFullYear(), 0, 1);\n\n    fin = new Date(\n        date.getFullYear() + 1,\n        0,\n        1\n    );\n\n    label = String(date.getFullYear());\n\n    intervalleBpm = 86400000;\n    regroupementAlertes = \"month\";\n}\n\n\n// =====================================================\n// PERIODE PERSONNALISEE\n// =====================================================\n\nelse if (type === \"custom\") {\n\n    debut = new Date(session.customDebut);\n    fin = new Date(session.customFin);\n\n    const jours = session.customJours;\n\n    if (\n        !Number.isInteger(jours) ||\n        jours < 1 ||\n        jours > 366\n    ) {\n        return [null, null];\n    }\n\n    const dernierJour = new Date(fin);\n    dernierJour.setDate(dernierJour.getDate() - 1);\n\n    label =\n        \"Du \" +\n        debut.toLocaleDateString(\"fr-FR\") +\n        \" au \" +\n        dernierJour.toLocaleDateString(\"fr-FR\");\n\n    if (jours === 1) {\n\n        intervalleBpm = 300000;\n        regroupementAlertes = \"hour\";\n\n    } else if (jours <= 7) {\n\n        intervalleBpm = 1800000;\n        regroupementAlertes = \"day\";\n\n    } else if (jours <= 31) {\n\n        intervalleBpm = 3600000;\n        regroupementAlertes = \"day\";\n\n    } else {\n\n        intervalleBpm = 86400000;\n\n        regroupementAlertes =\n            jours <= 60 ? \"day\" : \"month\";\n    }\n}\n\nelse {\n    return [null, null];\n}\n\n\n// =====================================================\n// VALIDATION DES TIMESTAMPS\n// =====================================================\n\nconst debutMs = debut.getTime();\nconst finMs = fin.getTime();\n\nif (\n    !Number.isFinite(debutMs) ||\n    !Number.isFinite(finMs) ||\n    debutMs >= finMs\n) {\n    return [null, null];\n}\n\n\n// =====================================================\n// FILTRE SQL COMMUN\n// =====================================================\n\nconst filtre = `\n    patient_id = '${patientId}'\n    AND timestamp >= ${debutMs}\n    AND timestamp < ${finMs}\n`;\n\n\n// =====================================================\n// REQUETE BPM\n// =====================================================\n\nlet bpmSQL;\n\nif (intervalleBpm === 0) {\n\n    bpmSQL = `\n        SELECT\n            'bpm' AS type,\n            timestamp,\n            bpm,\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses,\n            NULL AS alertes_irregulieres,\n            NULL AS alertes_absences,\n            NULL AS alertes_signal\n\n        FROM mesures\n\n        WHERE ${filtre} AND bpm > 0 AND alerte NOT IN (4,5)\n    `;\n\n} else {\n\n    const groupeBpm =\n        intervalleBpm === 86400000\n            ? `strftime(\n            '%Y-%m-%d',\n            timestamp / 1000,\n            'unixepoch',\n            'localtime'\n        )`\n            : `CAST(\n            timestamp / ${intervalleBpm}\n            AS INTEGER\n        )`;\n\n    bpmSQL = `\n        SELECT\n            'bpm' AS type,\n            MIN(timestamp) AS timestamp,\n            AVG(bpm) AS bpm,\n            NULL AS alertes_hautes,\n            NULL AS alertes_basses,\n            NULL AS alertes_irregulieres,\n            NULL AS alertes_absences,\n            NULL AS alertes_signal\n\n        FROM mesures\n\n        WHERE ${filtre} AND bpm > 0 AND alerte NOT IN (4,5)\n\n        GROUP BY ${groupeBpm}\n    `;\n}\n\n\n// =====================================================\n// REGROUPEMENT ALERTES\n// =====================================================\n\nconst formats = {\n    hour: \"%Y-%m-%d %H\",\n    day: \"%Y-%m-%d\",\n    month: \"%Y-%m\"\n};\n\nconst formatAlertes =\n    formats[regroupementAlertes];\n\n\n// =====================================================\n// REQUETE ALERTES\n// =====================================================\n\nconst alertSQL = `\n    SELECT\n        'alerte' AS type,\n\n        MIN(timestamp) AS timestamp,\n\n        NULL AS bpm,\n\n        SUM(\n            CASE WHEN alerte = 1\n            THEN 1 ELSE 0 END\n        ) AS alertes_hautes,\n\n        SUM(\n            CASE WHEN alerte = 2\n            THEN 1 ELSE 0 END\n        ) AS alertes_basses,\n        SUM(CASE WHEN alerte = 3 THEN 1 ELSE 0 END) AS alertes_irregulieres,\n        SUM(CASE WHEN alerte = 4 THEN 1 ELSE 0 END) AS alertes_absences,\n        SUM(CASE WHEN alerte = 5 THEN 1 ELSE 0 END) AS alertes_signal\n\n    FROM mesures\n\n    WHERE ${filtre}\n\n    GROUP BY strftime(\n        '${formatAlertes}',\n        timestamp / 1000,\n        'unixepoch',\n        'localtime'\n    )\n`;\n\n\n// =====================================================\n// IDENTIFICATION DE LA REQUETE\n// =====================================================\n\nsession.historyRequest =\n    (session.historyRequest || 0) + 1;\n\nsessions[socketId] = session;\nflow.set(\"patientSessions\", sessions);\n\n\n// =====================================================\n// SORTIE 1 : SQLITE\n// =====================================================\n\nconst msgSQL = {\n    ...msg,\n\n    patientId: patientId,\n    historyRequest: session.historyRequest,\n\n    periodeType: type,\n    regroupementAlertes: regroupementAlertes,\n\n    debutMs: debutMs,\n    finMs: finMs,\n\n    topic: `\n        ${bpmSQL}\n\n        UNION ALL\n\n        ${alertSQL}\n\n        ORDER BY timestamp ASC;\n    `\n};\n\n\n// =====================================================\n// SORTIE 2 : PERIODE AFFICHEE\n// =====================================================\n\nconst msgLabel = {\n    ...msg,\n    topic: \"period-label\",\n    payload: label\n};\n\nreturn [\n    msgSQL,\n    msgLabel\n];",
     "outputs": 2,
     "timeout": 0,
     "noerr": 0,
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 870,
-    "y": 740,
+    "x": 1110,
+    "y": 640,
     "wires": [
       [
         "d847e9aeaa23d974"
       ],
       [
-        "4c63f18f7e039be1"
+        "89aa8268189d9361"
       ]
     ]
   },
@@ -294,7 +326,7 @@
     "type": "function",
     "z": "05a820989e521070",
     "name": "Préparation charts",
-    "func": "let rows =\n    msg.payload || [];\n\n\nconst socketId =\n    msg._client?.socketId;\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId] || {};\n\n\nlet periodeType =\n    session.periodeType || \"day\";\n\n\nlet bpmData = [];\n\nlet alertData = [];\n\n\n// =====================================================\n// PARCOURS\n// =====================================================\n\nfor (let row of rows) {\n\n\n    // =================================================\n    // BPM\n    // =================================================\n\n    if (row.type === \"bpm\") {\n\n        bpmData.push({\n\n            x:\n                Number(\n                    row.timestamp\n                ),\n\n            y:\n                Math.round(\n                    Number(\n                        row.bpm\n                    ) * 10\n                ) / 10\n\n        });\n\n    }\n\n\n    // =================================================\n    // ALERTES\n    // =================================================\n\n    if (row.type === \"alerte\") {\n\n        let date =\n            new Date(\n                Number(\n                    row.timestamp\n                )\n            );\n\n\n        let label;\n\n\n        switch (periodeType) {\n\n            case \"day\":\n\n                label =\n                    date.toLocaleTimeString(\n                        \"fr-FR\",\n                        {\n                            hour: \"2-digit\",\n                            minute: \"2-digit\"\n                        }\n                    );\n\n                break;\n\n\n            case \"week\":\n\n                label =\n                    date.toLocaleDateString(\n                        \"fr-FR\",\n                        {\n                            weekday: \"short\"\n                        }\n                    );\n\n                break;\n\n\n            case \"month\":\n\n                label =\n                    date.toLocaleDateString(\n                        \"fr-FR\",\n                        {\n                            day: \"2-digit\"\n                        }\n                    );\n\n                break;\n\n\n            case \"year\":\n\n                label =\n                    date.toLocaleDateString(\n                        \"fr-FR\",\n                        {\n                            month: \"short\"\n                        }\n                    );\n\n                break;\n        }\n\n\n        alertData.push({\n\n            x:\n                label,\n\n            hautes:\n                Number(\n                    row.alertes_hautes ||\n                    0\n                ),\n\n            basses:\n                Number(\n                    row.alertes_basses ||\n                    0\n                )\n\n        });\n\n    }\n}\n\n\n// =====================================================\n// SORTIE BPM\n// =====================================================\n\nlet msgBpm = {\n\n    ...msg,\n\n    topic:\n        \"BPM\",\n\n    payload:\n        bpmData,\n\n    action:\n        \"replace\"\n\n};\n\n\n// =====================================================\n// SORTIE ALERTES\n// =====================================================\n\nlet msgAlerte = {\n\n    ...msg,\n\n    payload:\n        alertData,\n\n    action:\n        \"replace\"\n\n};\n\n\nreturn [\n    msgBpm,\n    msgAlerte\n];",
+    "func": "// LoRaPulse V2.2 : vérifier la session réelle du socket.\nconst __lpSecurity = global.get(\"lorapulseConfig\");\nconst __lpSocket = msg._client?.socketId;\nconst __lpUser = await __lpSecurity?.socketUser(__lpSocket);\nif (!__lpUser) return [null,null];\nmsg._client = {socketId: __lpSocket};\nif (!__lpUser.patients.includes(msg.patientId)) return [null,null];\n// =====================================================\n// VERIFICATION DE LA REQUETE\n// =====================================================\n\nconst socketId = msg._client?.socketId;\n\nconst sessions =\n    flow.get(\"patientSessions\") || {};\n\nconst session = sessions[socketId];\n\nif (\n    !session ||\n    session.patient_id !== msg.patientId ||\n    session.historyRequest !== msg.historyRequest\n) {\n    return [null, null];\n}\n\n\n// =====================================================\n// RECUPERATION DES DONNEES\n// =====================================================\n\nconst rows = Array.isArray(msg.payload)\n    ? msg.payload\n    : [];\n\nconst periodeType = msg.periodeType || \"day\";\n\nconst regroupement =\n    msg.regroupementAlertes || \"hour\";\n\nconst bpmData = [];\nconst alertData = [];\n\n\n// =====================================================\n// PARCOURS DES MESURES\n// =====================================================\n\nfor (const row of rows) {\n\n    const timestamp = Number(row.timestamp);\n\n    if (!Number.isFinite(timestamp)) {\n        continue;\n    }\n\n\n    // BPM\n\n    if (row.type === \"bpm\") {\n\n        const bpm = Number(row.bpm);\n\n        if (!Number.isFinite(bpm) || bpm <= 0) {\n            continue;\n        }\n\n        bpmData.push({\n            x: timestamp,\n            y: Math.round(bpm * 10) / 10\n        });\n\n    }\n\n\n    // ALERTES\n\n    else if (row.type === \"alerte\") {\n\n        const date = new Date(timestamp);\n\n        let label;\n\n\n        // Regroupement horaire\n\n        if (regroupement === \"hour\") {\n\n            label = date.toLocaleTimeString(\n                \"fr-FR\",\n                {\n                    hour: \"2-digit\",\n                    minute: \"2-digit\"\n                }\n            );\n        }\n\n\n        // Regroupement quotidien\n\n        else if (regroupement === \"day\") {\n\n            if (periodeType === \"week\") {\n\n                label = date.toLocaleDateString(\n                    \"fr-FR\",\n                    {\n                        weekday: \"short\"\n                    }\n                );\n\n            } else {\n\n                label = date.toLocaleDateString(\n                    \"fr-FR\",\n                    {\n                        day: \"2-digit\",\n                        month: \"2-digit\"\n                    }\n                );\n            }\n        }\n\n\n        // Regroupement mensuel\n\n        else {\n\n            label = date.toLocaleDateString(\n                \"fr-FR\",\n                {\n                    month: \"short\",\n                    year: \"2-digit\"\n                }\n            );\n        }\n\n\n        alertData.push({\n            x: label,\n\n            hautes: Number(\n                row.alertes_hautes || 0\n            ),\n\n            basses: Number(\n                row.alertes_basses || 0\n            ),\n            \"irrégularités RR\": Number(row.alertes_irregulieres || 0),\n            \"absences de pic\": Number(row.alertes_absences || 0),\n            \"signal inexploitable\": Number(row.alertes_signal || 0)\n        });\n    }\n}\n\n\n// =====================================================\n// SORTIE 1 : BPM\n// =====================================================\n\nconst msgBpm = {\n    ...msg,\n    topic: \"BPM\",\n    payload: bpmData,\n    action: \"replace\"\n};\n\n\n// =====================================================\n// SORTIE 2 : ALERTES\n// =====================================================\n\nconst msgAlerte = {\n    ...msg,\n    payload: alertData,\n    action: \"replace\"\n};\n\nreturn [\n    msgBpm,\n    msgAlerte\n];",
     "outputs": 2,
     "timeout": 0,
     "noerr": 0,
@@ -302,7 +334,7 @@
     "finalize": "",
     "libs": [],
     "x": 1370,
-    "y": 540,
+    "y": 660,
     "wires": [
       [
         "9bc1dc5352892e0b"
@@ -319,7 +351,7 @@
     "group": "c783a731235685f8",
     "name": "",
     "label": "BPM historique",
-    "order": 5,
+    "order": 4,
     "chartType": "line",
     "category": "topic",
     "categoryType": "msg",
@@ -334,8 +366,8 @@
     "yAxisLabel": "BPM",
     "yAxisProperty": "y",
     "yAxisPropertyType": "property",
-    "ymin": "30",
-    "ymax": "160",
+    "ymin": "0",
+    "ymax": "",
     "bins": 10,
     "action": "replace",
     "stackSeries": false,
@@ -368,8 +400,8 @@
     "height": 8,
     "className": "",
     "interpolation": "linear",
-    "x": 1580,
-    "y": 520,
+    "x": 1620,
+    "y": 600,
     "wires": [
       []
     ]
@@ -381,9 +413,9 @@
     "group": "c783a731235685f8",
     "name": "",
     "label": "Historique des alertes",
-    "order": 6,
+    "order": 5,
     "chartType": "bar",
-    "category": "[\"hautes\",\"basses\"]",
+    "category": "[\"hautes\", \"basses\", \"irrégularités RR\", \"absences de pic\", \"signal inexploitable\"]",
     "categoryType": "json",
     "xAxisLabel": "Période",
     "xAxisProperty": "x",
@@ -393,7 +425,7 @@
     "xAxisFormatType": "auto",
     "xmin": "",
     "xmax": "",
-    "yAxisLabel": "Nombre d'alertes",
+    "yAxisLabel": "Nombre de mesures signalées",
     "yAxisProperty": "y",
     "yAxisPropertyType": "property",
     "ymin": "0",
@@ -410,9 +442,9 @@
     "colors": [
       "#ff5252",
       "#ffb74d",
-      "#ff7f0e",
-      "#2ca02c",
-      "#a347e1",
+      "#b39ddb",
+      "#ff8a65",
+      "#90a4ae",
       "#d62728",
       "#ff9896",
       "#9467bd",
@@ -430,8 +462,8 @@
     "height": 8,
     "className": "",
     "interpolation": "step",
-    "x": 1600,
-    "y": 580,
+    "x": 1620,
+    "y": 720,
     "wires": [
       []
     ]
@@ -441,15 +473,15 @@
     "type": "function",
     "z": "05a820989e521070",
     "name": "Période précédente",
-    "func": "const socketId =\n    msg._client?.socketId;\n\nif (!socketId) {\n    return null;\n}\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId];\n\nif (!session) {\n    return null;\n}\n\n\nlet type =\n    session.periodeType || \"day\";\n\n\nlet date =\n    new Date(\n        session.dateReference ||\n        Date.now()\n    );\n\n\nswitch (type) {\n\n    case \"day\":\n\n        date.setDate(\n            date.getDate() - 1\n        );\n\n        break;\n\n\n    case \"week\":\n\n        date.setDate(\n            date.getDate() - 7\n        );\n\n        break;\n\n\n    case \"month\":\n\n        date.setMonth(\n            date.getMonth() - 1\n        );\n\n        break;\n\n\n    case \"year\":\n\n        date.setFullYear(\n            date.getFullYear() - 1\n        );\n\n        break;\n}\n\n\nsession.dateReference =\n    date.getTime();\n\n\nsessions[socketId] =\n    session;\n\n\nflow.set(\n    \"patientSessions\",\n    sessions\n);\n\n\nmsg.payload =\n    type;\n\n\nreturn msg;",
+    "func": "const socketId = msg._client?.socketId;\n\nlet sessions = flow.get(\"patientSessions\") || {};\nlet session = sessions[socketId];\n\nif (!socketId || !session) {\n    return null;\n}\n\nconst type = session.periodeType || \"day\";\n\nif (type === \"custom\") {\n    return null;\n}\n\nlet date = new Date(\n    session.dateReference || Date.now()\n);\n\nswitch (type) {\n\n    case \"day\":\n        date.setDate(date.getDate() - 1);\n        break;\n\n    case \"week\":\n        date.setDate(date.getDate() - 7);\n        break;\n\n    case \"month\":\n        date.setDate(1);\n        date.setMonth(date.getMonth() - 1);\n        break;\n\n    case \"year\":\n        date.setMonth(0, 1);\n        date.setFullYear(date.getFullYear() - 1);\n        break;\n}\n\nsession.dateReference = date.getTime();\n\nsessions[socketId] = session;\n\nflow.set(\"patientSessions\", sessions);\n\nmsg.payload = type;\n\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 410,
-    "y": 720,
+    "x": 770,
+    "y": 620,
     "wires": [
       [
         "5ebcf4de65722694"
@@ -461,15 +493,15 @@
     "type": "function",
     "z": "05a820989e521070",
     "name": "Période Suivante",
-    "func": "const socketId =\n    msg._client?.socketId;\n\nif (!socketId) {\n    return null;\n}\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId];\n\nif (!session) {\n    return null;\n}\n\n\nlet type =\n    session.periodeType || \"day\";\n\n\nlet date =\n    new Date(\n        session.dateReference ||\n        Date.now()\n    );\n\n\nswitch (type) {\n\n    case \"day\":\n\n        date.setDate(\n            date.getDate() + 1\n        );\n\n        break;\n\n\n    case \"week\":\n\n        date.setDate(\n            date.getDate() + 7\n        );\n\n        break;\n\n\n    case \"month\":\n\n        date.setMonth(\n            date.getMonth() + 1\n        );\n\n        break;\n\n\n    case \"year\":\n\n        date.setFullYear(\n            date.getFullYear() + 1\n        );\n\n        break;\n}\n\n\nsession.dateReference =\n    date.getTime();\n\n\nsessions[socketId] =\n    session;\n\n\nflow.set(\n    \"patientSessions\",\n    sessions\n);\n\n\nmsg.payload =\n    type;\n\n\nreturn msg;",
+    "func": "const socketId = msg._client?.socketId;\n\nlet sessions = flow.get(\"patientSessions\") || {};\nlet session = sessions[socketId];\n\nif (!socketId || !session) {\n    return null;\n}\n\nconst type = session.periodeType || \"day\";\n\nif (type === \"custom\") {\n    return null;\n}\n\nlet date = new Date(\n    session.dateReference || Date.now()\n);\n\nswitch (type) {\n\n    case \"day\":\n        date.setDate(date.getDate() + 1);\n        break;\n\n    case \"week\":\n        date.setDate(date.getDate() + 7);\n        break;\n\n    case \"month\":\n        date.setDate(1);\n        date.setMonth(date.getMonth() + 1);\n        break;\n\n    case \"year\":\n        date.setMonth(0, 1);\n        date.setFullYear(date.getFullYear() + 1);\n        break;\n}\n\nsession.dateReference = date.getTime();\n\nsessions[socketId] = session;\n\nflow.set(\"patientSessions\", sessions);\n\nmsg.payload = type;\n\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 410,
-    "y": 780,
+    "x": 770,
+    "y": 740,
     "wires": [
       [
         "5ebcf4de65722694"
@@ -477,121 +509,19 @@
     ]
   },
   {
-    "id": "cffc0c21b4620c57",
-    "type": "ui-button",
-    "z": "05a820989e521070",
-    "group": "c783a731235685f8",
-    "name": "ui-button : ←",
-    "label": "←",
-    "order": 2,
-    "width": "2",
-    "height": "1",
-    "emulateClick": false,
-    "tooltip": "",
-    "color": "",
-    "bgcolor": "",
-    "className": "",
-    "icon": "",
-    "iconPosition": "left",
-    "payload": "",
-    "payloadType": "str",
-    "topic": "topic",
-    "topicType": "msg",
-    "buttonColor": "",
-    "textColor": "",
-    "iconColor": "",
-    "enableClick": true,
-    "enablePointerdown": false,
-    "pointerdownPayload": "",
-    "pointerdownPayloadType": "str",
-    "enablePointerup": false,
-    "pointerupPayload": "",
-    "pointerupPayloadType": "str",
-    "x": 190,
-    "y": 720,
-    "wires": [
-      [
-        "0b8080d643743033"
-      ]
-    ]
-  },
-  {
-    "id": "60ed19f97ef40f15",
-    "type": "ui-button",
-    "z": "05a820989e521070",
-    "group": "c783a731235685f8",
-    "name": "ui-button : →",
-    "label": "→",
-    "order": 4,
-    "width": "2",
-    "height": "1",
-    "emulateClick": false,
-    "tooltip": "",
-    "color": "",
-    "bgcolor": "",
-    "className": "",
-    "icon": "",
-    "iconPosition": "right",
-    "payload": "",
-    "payloadType": "str",
-    "topic": "topic",
-    "topicType": "msg",
-    "buttonColor": "",
-    "textColor": "",
-    "iconColor": "",
-    "enableClick": true,
-    "enablePointerdown": false,
-    "pointerdownPayload": "",
-    "pointerdownPayloadType": "str",
-    "enablePointerup": false,
-    "pointerupPayload": "",
-    "pointerupPayloadType": "str",
-    "x": 190,
-    "y": 780,
-    "wires": [
-      [
-        "d4cbe20db291d4aa"
-      ]
-    ]
-  },
-  {
-    "id": "4c63f18f7e039be1",
-    "type": "ui-text",
-    "z": "05a820989e521070",
-    "group": "c783a731235685f8",
-    "order": 3,
-    "width": "8",
-    "height": "1",
-    "name": "Période affichée",
-    "label": "",
-    "format": "{{msg.payload}}",
-    "layout": "col-center",
-    "style": false,
-    "font": "",
-    "fontSize": 16,
-    "color": "#000000",
-    "wrapText": false,
-    "className": "",
-    "value": "payload",
-    "valueType": "msg",
-    "x": 1420,
-    "y": 800,
-    "wires": []
-  },
-  {
     "id": "bceb5aca5b6a8512",
     "type": "function",
     "z": "05a820989e521070",
     "name": "Définir type période",
-    "func": "const socketId =\n    msg._client?.socketId;\n\nif (!socketId) {\n    return null;\n}\n\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nlet session =\n    sessions[socketId];\n\nif (!session) {\n    return null;\n}\n\n\n// day / week / month / year\nconst type =\n    String(msg.payload || \"day\");\n\n\nif (\n    ![\n        \"day\",\n        \"week\",\n        \"month\",\n        \"year\"\n    ].includes(type)\n) {\n    return null;\n}\n\n\nsession.periodeType =\n    type;\n\n\n// Quand on choisit une nouvelle période,\n// on repart d'aujourd'hui.\nsession.dateReference =\n    Date.now();\n\n\nsessions[socketId] =\n    session;\n\n\nflow.set(\n    \"patientSessions\",\n    sessions\n);\n\n\nmsg.payload =\n    type;\n\n\nreturn msg;",
+    "func": "const socketId = msg._client?.socketId;\n\nif (!socketId) {\n    return null;\n}\n\nlet sessions = flow.get(\"patientSessions\") || {};\nlet session = sessions[socketId];\n\nif (!session) {\n    return null;\n}\n\n\n// Conversion sécurisée d'une date YYYY-MM-DD\n\nfunction lireDate(valeur) {\n    if (\n        typeof valeur !== \"string\" ||\n        !/^\\d{4}-\\d{2}-\\d{2}$/.test(valeur)\n    ) {\n        return null;\n    }\n\n    const [annee, mois, jour] =\n        valeur.split(\"-\").map(Number);\n\n    const date =\n        new Date(annee, mois - 1, jour);\n\n    if (\n        date.getFullYear() !== annee ||\n        date.getMonth() !== mois - 1 ||\n        date.getDate() !== jour\n    ) {\n        return null;\n    }\n\n    return date;\n}\n\n\n// =====================================================\n// SELECTION PERSONNALISEE\n// =====================================================\n\nif (msg.topic === \"custom-period\") {\n\n    if (session.periodeType !== \"custom\") {\n        return null;\n    }\n\n    const debut = lireDate(msg.payload?.debut);\n    const fin = lireDate(msg.payload?.fin);\n\n    if (!debut || !fin || debut > fin) {\n        return null;\n    }\n\n    const aujourdHui = new Date();\n    aujourdHui.setHours(0, 0, 0, 0);\n\n    if (fin > aujourdHui) {\n        return null;\n    }\n\n    const nombreJours =\n        (\n            Date.UTC(\n                fin.getFullYear(),\n                fin.getMonth(),\n                fin.getDate()\n            ) -\n            Date.UTC(\n                debut.getFullYear(),\n                debut.getMonth(),\n                debut.getDate()\n            )\n        ) / 86400000 + 1;\n\n    if (nombreJours > 366) {\n        return null;\n    }\n\n    // Date de fin exclusive : lendemain à minuit\n\n    fin.setDate(fin.getDate() + 1);\n\n    session.customDebut = debut.getTime();\n    session.customFin = fin.getTime();\n    session.customJours = nombreJours;\n\n    msg.payload = \"custom\";\n}\n\n\n// =====================================================\n// SELECTION DU DROPDOWN\n// =====================================================\n\nelse {\n\n    const type = String(msg.payload || \"day\");\n\n    if (\n        ![\n            \"day\",\n            \"week\",\n            \"month\",\n            \"year\",\n            \"custom\"\n        ].includes(type)\n    ) {\n        return null;\n    }\n\n    session.periodeType = type;\n    session.dateReference = Date.now();\n\n    // Première ouverture du mode personnalisé\n\n    if (type === \"custom\" && !session.customDebut) {\n\n        const debut = new Date();\n        debut.setHours(0, 0, 0, 0);\n\n        const fin = new Date(debut);\n        fin.setDate(fin.getDate() + 1);\n\n        session.customDebut = debut.getTime();\n        session.customFin = fin.getTime();\n        session.customJours = 1;\n    }\n\n    msg.payload = type;\n}\n\n\nsessions[socketId] = session;\n\nflow.set(\"patientSessions\", sessions);\n\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 630,
-    "y": 580,
+    "x": 770,
+    "y": 520,
     "wires": [
       [
         "5ebcf4de65722694"
@@ -603,7 +533,7 @@
     "type": "function",
     "z": "05a820989e521070",
     "name": "SQL liste patients",
-    "func": "const user =\n    msg.payload;\n\nif (\n    !user ||\n    !Array.isArray(user.patients)\n) {\n    return null;\n}\n\nif (user.patients.length === 0) {\n\n    msg.topic = `\n        SELECT\n            p.patient_id,\n            p.nom,\n            p.device_id,\n            NULL AS bpm,\n            NULL AS alerte,\n            NULL AS timestamp\n        FROM patients p\n        WHERE 1 = 0;\n    `;\n\n    return msg;\n}\n\n\nconst ids =\n    user.patients\n        .filter(\n            id =>\n                /^[a-zA-Z0-9._:-]+$/.test(id)\n        )\n        .map(\n            id =>\n                \"'\" + id + \"'\"\n        )\n        .join(\",\");\n\n\nmsg.topic = `\nSELECT\n    p.patient_id,\n    p.nom,\n    p.device_id,\n\n    m.bpm,\n    m.alerte,\n    m.timestamp\n\nFROM patients p\n\nLEFT JOIN mesures m\nON m.id = (\n    SELECT m2.id\n\n    FROM mesures m2\n\n    WHERE m2.patient_id =\n        p.patient_id\n\n    ORDER BY\n        m2.timestamp DESC\n\n    LIMIT 1\n)\n\nWHERE\n    p.actif = 1\n\nAND\n    p.patient_id IN (${ids})\n\nORDER BY\n    p.nom ASC;\n`;\n\nreturn msg;",
+    "func": "// LoRaPulse V2.2 : vérifier la session réelle du socket.\nconst __lpSecurity = global.get(\"lorapulseConfig\");\nconst __lpSocket = msg._client?.socketId;\nconst __lpUser = await __lpSecurity?.socketUser(__lpSocket);\nif (!__lpUser) return null;\nmsg._client = {socketId: __lpSocket};\nconst user = __lpUser;\n\nif (\n    !user ||\n    !Array.isArray(user.patients)\n) {\n    return null;\n}\n\nif (user.patients.length === 0) {\n\n    msg.topic = `\n        SELECT\n            p.patient_id,\n            p.nom,\n            p.device_id,\n            NULL AS bpm,\n            NULL AS alerte,\n            NULL AS timestamp\n        FROM patients p\n        WHERE 1 = 0;\n    `;\n\n    return msg;\n}\n\n\nconst ids =\n    user.patients\n        .filter(\n            id =>\n                /^[a-zA-Z0-9._:-]+$/.test(id)\n        )\n        .map(\n            id =>\n                \"'\" + id + \"'\"\n        )\n        .join(\",\");\n\n\nmsg.topic = `\nSELECT\n    p.patient_id,\n    p.nom,\n    p.device_id,\n\n    m.bpm,\n    m.alerte,\n    m.timestamp\n\nFROM patients p\n\nLEFT JOIN mesures m\nON m.id = (\n    SELECT m2.id\n\n    FROM mesures m2\n\n    WHERE m2.patient_id =\n        p.patient_id\n\n    ORDER BY\n        m2.timestamp DESC\n\n    LIMIT 1\n)\n\nWHERE\n    p.actif = 1\n\nAND\n    p.patient_id IN (${ids})\n\nORDER BY\n    p.nom ASC;\n`;\n\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -623,7 +553,7 @@
     "type": "function",
     "z": "05a820989e521070",
     "name": "Préparation patients",
-    "func": "let rows = msg.payload || [];\n\nmsg.payload = rows.map(row => ({\n    patient_id: row.patient_id,\n    nom: row.nom,\n    device_id: row.device_id,\n    bpm: Number(row.bpm || 0),\n    alerte: Number(row.alerte || 0),\n    timestamp: Number(row.timestamp || 0)\n}));\n\nreturn msg;",
+    "func": "// LoRaPulse V2.2 : vérifier la session réelle du socket.\nconst __lpSecurity = global.get(\"lorapulseConfig\");\nconst __lpSocket = msg._client?.socketId;\nconst __lpUser = await __lpSecurity?.socketUser(__lpSocket);\nif (!__lpUser) return null;\nmsg._client = {socketId: __lpSocket};\nconst rows = Array.isArray(msg.payload) ? msg.payload : [];\nmsg.payload = rows.filter(row => __lpUser.patients.includes(row.patient_id)).map(row => {\n    const alerte = row.alerte == null ? null : Number(row.alerte);\n    const bpm = Number(row.bpm);\n    return {\n        patient_id: row.patient_id,\n        nom: row.nom,\n        device_id: row.device_id,\n        bpm: Number.isFinite(bpm) && bpm > 0 && ![4,5].includes(alerte) ? bpm : null,\n        alerte,\n        timestamp: Number(row.timestamp || 0)\n    };\n});\nreturn msg;\n",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -650,10 +580,10 @@
     "width": 0,
     "height": 0,
     "head": "",
-    "format": "<template>\n\n    <div class=\"patients-page\">\n\n        <div class=\"patients-grid\">\n\n            <div\n                v-for=\"patient in patients\"\n                :key=\"patient.patient_id\"\n                class=\"patient-card\"\n                :class=\"getStatusClass(patient)\"\n                @click=\"ouvrirPatient(patient)\"\n            >\n\n                <div class=\"patient-header\">\n\n                    <div>\n                        <div class=\"patient-name\">\n                            {{ patient.nom }}\n                        </div>\n\n                        <div class=\"patient-device\">\n                            {{ patient.device_id }}\n                        </div>\n                    </div>\n\n                    <div class=\"status-dot\"></div>\n\n                </div>\n\n\n                <div class=\"patient-middle\">\n\n                    <div class=\"heart\">\n                        ♥\n                    </div>\n\n                    <div class=\"bpm\">\n                        {{ Math.round(patient.bpm) }}\n                    </div>\n\n                    <div class=\"unit\">\n                        BPM\n                    </div>\n\n                </div>\n\n\n                <div class=\"state\">\n                    {{ getStatusText(patient) }}\n                </div>\n\n\n                <div class=\"patient-footer\">\n\n                    <span>\n                        {{ formatDate(patient.timestamp) }}\n                    </span>\n\n                    <span class=\"open\">\n                        Ouvrir →\n                    </span>\n\n                </div>\n\n            </div>\n\n        </div>\n\n    </div>\n\n</template>\n\n\n<script>\n\nexport default {\n\n    data() {\n        return {\n            patients: []\n        }\n    },\n\n\n    watch: {\n\n        msg: {\n\n            immediate: true,\n            deep: true,\n\n            handler(msg) {\n\n                if (\n                    msg &&\n                    Array.isArray(msg.payload)\n                ) {\n\n                    this.patients =\n                        msg.payload;\n\n                }\n\n            }\n\n        }\n\n    },\n\n\n    methods: {\n\n        getStatusClass(patient) {\n\n            if (patient.alerte === 1) {\n                return \"high\";\n            }\n\n            if (patient.alerte === 2) {\n                return \"low\";\n            }\n\n            return \"normal\";\n        },\n\n\n        getStatusText(patient) {\n\n            if (patient.alerte === 1) {\n                return \"Fréquence élevée\";\n            }\n\n            if (patient.alerte === 2) {\n                return \"Fréquence faible\";\n            }\n\n            return \"État normal\";\n        },\n\n\n        formatDate(timestamp) {\n\n            if (!timestamp) {\n                return \"Aucune mesure\";\n            }\n\n            return new Date(\n                timestamp\n            ).toLocaleString(\n                \"fr-FR\",\n                {\n                    day: \"2-digit\",\n                    month: \"2-digit\",\n                    hour: \"2-digit\",\n                    minute: \"2-digit\"\n                }\n            );\n        },\n\n\n        ouvrirPatient(patient) {\n        \n            this.send({\n                topic: \"ouvrir-patient\",\n                payload: patient.patient_id\n            });\n        \n        }\n\n    }\n\n}\n\n</script>\n\n\n<style>\n\n.patients-page {\n    padding: 12px;\n}\n\n\n.patients-title {\n    font-size: 32px;\n    font-weight: 800;\n    margin-bottom: 24px;\n}\n\n\n.patients-grid {\n\n    display: grid;\n\n    grid-template-columns:\n        repeat(\n            auto-fit,\n            minmax(280px, 1fr)\n        );\n\n    gap: 20px;\n}\n\n\n.patient-card {\n\n    background:\n        linear-gradient(\n            145deg,\n            #0d1411,\n            #090d0b\n        );\n\n    border:\n        1px solid\n        rgba(\n            25,\n            195,\n            125,\n            0.18\n        );\n\n    border-radius: 18px;\n\n    padding: 22px;\n\n    cursor: pointer;\n\n    transition:\n        transform 0.2s ease,\n        border 0.2s ease,\n        box-shadow 0.2s ease;\n}\n\n\n.patient-card:hover {\n\n    transform:\n        translateY(-4px);\n\n    border-color:\n        #19c37d;\n\n    box-shadow:\n        0 14px 35px\n        rgba(\n            0,\n            0,\n            0,\n            0.4\n        );\n}\n\n\n.patient-header {\n\n    display: flex;\n\n    justify-content:\n        space-between;\n\n    align-items:\n        flex-start;\n}\n\n\n.patient-name {\n\n    font-size: 23px;\n\n    font-weight: 700;\n\n    color: #e8fff1;\n}\n\n\n.patient-device {\n\n    font-size: 12px;\n\n    color: #789384;\n\n    margin-top: 4px;\n}\n\n\n.status-dot {\n\n    width: 12px;\n\n    height: 12px;\n\n    border-radius: 50%;\n\n    background: #19c37d;\n\n    box-shadow:\n        0 0 10px\n        rgba(\n            25,\n            195,\n            125,\n            0.8\n        );\n}\n\n\n.patient-middle {\n\n    margin-top: 30px;\n\n    display: flex;\n\n    justify-content:\n        center;\n\n    align-items:\n        center;\n\n    gap: 12px;\n}\n\n\n.heart {\n\n    color: #19c37d;\n\n    font-size: 36px;\n}\n\n\n.bpm {\n\n    color: white;\n\n    font-size: 54px;\n\n    font-weight: 800;\n}\n\n\n.unit {\n\n    color: #8df0b6;\n\n    font-size: 16px;\n\n    align-self: flex-end;\n\n    margin-bottom: 10px;\n}\n\n\n.state {\n\n    text-align: center;\n\n    color: #19c37d;\n\n    font-size: 17px;\n\n    font-weight: 600;\n\n    margin-top: 12px;\n}\n\n\n.patient-footer {\n\n    border-top:\n        1px solid\n        rgba(\n            255,\n            255,\n            255,\n            0.06\n        );\n\n    margin-top: 25px;\n\n    padding-top: 14px;\n\n    display: flex;\n\n    justify-content:\n        space-between;\n\n    color: #789384;\n\n    font-size: 13px;\n}\n\n\n.open {\n\n    color: #19c37d;\n\n    font-weight: 600;\n}\n\n\n/* ALERTE HAUTE */\n\n.patient-card.high {\n\n    border-color:\n        rgba(\n            255,\n            82,\n            82,\n            0.6\n        );\n}\n\n\n.patient-card.high\n.status-dot {\n\n    background: #ff5252;\n\n    box-shadow:\n        0 0 10px\n        rgba(\n            255,\n            82,\n            82,\n            0.8\n        );\n}\n\n\n.patient-card.high\n.heart,\n\n.patient-card.high\n.state {\n\n    color: #ff5252;\n}\n\n\n/* ALERTE BASSE */\n\n.patient-card.low {\n\n    border-color:\n        rgba(\n            255,\n            183,\n            77,\n            0.6\n        );\n}\n\n\n.patient-card.low\n.status-dot {\n\n    background: #ffb74d;\n}\n\n\n.patient-card.low\n.heart,\n\n.patient-card.low\n.state {\n\n    color: #ffb74d;\n}\n\n</style>",
-    "storeOutMessages": true,
+    "format": "<template>\n\n    <div class=\"patients-page\">\n\n        <div class=\"patients-grid\">\n\n            <div\n                v-for=\"patient in patients\"\n                :key=\"patient.patient_id\"\n                class=\"patient-card\"\n                :class=\"getStatusClass(patient)\"\n                @click=\"ouvrirPatient(patient)\"\n            >\n\n                <div class=\"patient-header\">\n\n                    <div>\n                        <div class=\"patient-name\">\n                            {{ patient.nom }}\n                        </div>\n\n                        <div class=\"patient-device\">\n                            {{ patient.device_id }}\n                        </div>\n                    </div>\n\n                    <div class=\"status-dot\"></div>\n\n                </div>\n\n\n                <div class=\"patient-middle\">\n\n                    <div class=\"heart\">\n                        ♥\n                    </div>\n\n                    <div class=\"bpm\">\n                        {{ patient.bpm == null ? '—' : Math.round(patient.bpm) }}\n                    </div>\n\n                    <div class=\"unit\">\n                        BPM\n                    </div>\n\n                </div>\n\n\n                <div class=\"state\">\n                    {{ getStatusText(patient) }}\n                </div>\n\n\n                <div class=\"patient-footer\">\n\n                    <span>\n                        {{ formatDate(patient.timestamp) }}\n                    </span>\n\n                    <span class=\"open\">\n                        Ouvrir →\n                    </span>\n\n                </div>\n\n            </div>\n\n        </div>\n\n    </div>\n\n</template>\n\n\n<script>\n\nexport default {\n\n    data() {\n        return {\n            patients: []\n        }\n    },\n\n\n    watch: {\n\n        msg: {\n\n            immediate: true,\n            deep: true,\n\n            handler(msg) {\n\n                if (\n                    msg &&\n                    Array.isArray(msg.payload)\n                ) {\n\n                    this.patients =\n                        msg.payload;\n\n                }\n\n            }\n\n        }\n\n    },\n\n\n    methods: {\n\n        getStatusClass(patient) {\n            if (patient.alerte === 1) return \"high\";\n            if (patient.alerte === 2) return \"low\";\n            if (patient.alerte === 3) return \"irregular\";\n            if (patient.alerte === 4) return \"absence\";\n            if (patient.alerte === 5 || patient.bpm == null) return \"unknown\";\n            return \"normal\";\n        },\n\n        getStatusText(patient) {\n            if (!patient.timestamp) return \"Aucune mesure\";\n            const labels = {\n                1: \"Fréquence élevée\",\n                2: \"Fréquence faible\",\n                3: \"Irrégularité RR détectée\",\n                4: \"Absence de pic détecté\",\n                5: \"Signal non exploitable\"\n            };\n            return labels[patient.alerte] ||\n                (patient.bpm == null ? \"BPM indisponible\" : \"Aucune anomalie détectée\");\n        },\n        \n\n\n        formatDate(timestamp) {\n\n            if (!timestamp) {\n                return \"Aucune mesure\";\n            }\n\n            return new Date(\n                timestamp\n            ).toLocaleString(\n                \"fr-FR\",\n                {\n                    day: \"2-digit\",\n                    month: \"2-digit\",\n                    hour: \"2-digit\",\n                    minute: \"2-digit\"\n                }\n            );\n        },\n\n\n        ouvrirPatient(patient) {\n        \n            this.send({\n                topic: \"ouvrir-patient\",\n                payload: patient.patient_id\n            });\n        \n        }\n\n    }\n\n}\n\n</script>\n\n\n<style>\n\n.patients-page {\n    padding: 12px;\n}\n\n\n.patients-title {\n    font-size: 32px;\n    font-weight: 800;\n    margin-bottom: 24px;\n}\n\n\n.patients-grid {\n\n    display: grid;\n\n    grid-template-columns:\n        repeat(\n            auto-fit,\n            minmax(280px, 1fr)\n        );\n\n    gap: 20px;\n}\n\n\n.patient-card {\n\n    background:\n        linear-gradient(\n            145deg,\n            #0d1411,\n            #090d0b\n        );\n\n    border:\n        1px solid\n        rgba(\n            25,\n            195,\n            125,\n            0.18\n        );\n\n    border-radius: 18px;\n\n    padding: 22px;\n\n    cursor: pointer;\n\n    transition:\n        transform 0.2s ease,\n        border 0.2s ease,\n        box-shadow 0.2s ease;\n}\n\n\n.patient-card:hover {\n\n    transform:\n        translateY(-4px);\n\n    border-color:\n        #19c37d;\n\n    box-shadow:\n        0 14px 35px\n        rgba(\n            0,\n            0,\n            0,\n            0.4\n        );\n}\n\n\n.patient-header {\n\n    display: flex;\n\n    justify-content:\n        space-between;\n\n    align-items:\n        flex-start;\n}\n\n\n.patient-name {\n\n    font-size: 23px;\n\n    font-weight: 700;\n\n    color: #e8fff1;\n}\n\n\n.patient-device {\n\n    font-size: 12px;\n\n    color: #789384;\n\n    margin-top: 4px;\n}\n\n\n.status-dot {\n\n    width: 12px;\n\n    height: 12px;\n\n    border-radius: 50%;\n\n    background: #19c37d;\n\n    box-shadow:\n        0 0 10px\n        rgba(\n            25,\n            195,\n            125,\n            0.8\n        );\n}\n\n\n.patient-middle {\n\n    margin-top: 30px;\n\n    display: flex;\n\n    justify-content:\n        center;\n\n    align-items:\n        center;\n\n    gap: 12px;\n}\n\n\n.heart {\n\n    color: #19c37d;\n\n    font-size: 36px;\n}\n\n\n.bpm {\n\n    color: white;\n\n    font-size: 54px;\n\n    font-weight: 800;\n}\n\n\n.unit {\n\n    color: #8df0b6;\n\n    font-size: 16px;\n\n    align-self: flex-end;\n\n    margin-bottom: 10px;\n}\n\n\n.state {\n\n    text-align: center;\n\n    color: #19c37d;\n\n    font-size: 17px;\n\n    font-weight: 600;\n\n    margin-top: 12px;\n}\n\n\n.patient-footer {\n\n    border-top:\n        1px solid\n        rgba(\n            255,\n            255,\n            255,\n            0.06\n        );\n\n    margin-top: 25px;\n\n    padding-top: 14px;\n\n    display: flex;\n\n    justify-content:\n        space-between;\n\n    color: #789384;\n\n    font-size: 13px;\n}\n\n\n.open {\n\n    color: #19c37d;\n\n    font-weight: 600;\n}\n\n\n/* ALERTE HAUTE */\n\n.patient-card.high {\n\n    border-color:\n        rgba(\n            255,\n            82,\n            82,\n            0.6\n        );\n}\n\n\n.patient-card.high\n.status-dot {\n\n    background: #ff5252;\n\n    box-shadow:\n        0 0 10px\n        rgba(\n            255,\n            82,\n            82,\n            0.8\n        );\n}\n\n\n.patient-card.high\n.heart,\n\n.patient-card.high\n.state {\n\n    color: #ff5252;\n}\n\n\n/* ALERTE BASSE */\n\n.patient-card.low {\n\n    border-color:\n        rgba(\n            255,\n            183,\n            77,\n            0.6\n        );\n}\n\n\n.patient-card.low\n.status-dot {\n\n    background: #ffb74d;\n}\n\n\n.patient-card.low\n.heart,\n\n.patient-card.low\n.state {\n\n    color: #ffb74d;\n}\n\n\n/* LoRaPulse V2 */\n\n.patient-card.irregular { border-color: #b39ddb; }\n.patient-card.irregular .status-dot { background: #b39ddb; box-shadow: none; }\n.patient-card.irregular .heart, .patient-card.irregular .state { color: #b39ddb; }\n\n.patient-card.absence { border-color: #ff8a65; }\n.patient-card.absence .status-dot { background: #ff8a65; box-shadow: none; }\n.patient-card.absence .heart, .patient-card.absence .state { color: #ff8a65; }\n\n.patient-card.unknown { border-color: #90a4ae; }\n.patient-card.unknown .status-dot { background: #90a4ae; box-shadow: none; }\n.patient-card.unknown .heart, .patient-card.unknown .state { color: #90a4ae; }\n\n</style>",
+    "storeOutMessages": false,
     "passthru": true,
-    "resendOnRefresh": true,
+    "resendOnRefresh": false,
     "templateScope": "local",
     "className": "",
     "x": 1150,
@@ -699,7 +629,7 @@
     "type": "function",
     "z": "05a820989e521070",
     "name": "Initialiser patient",
-    "func": "// =====================================================\n// Vérification : ouverture de la page /patient\n// =====================================================\n\nif (\n    msg.topic !== \"$pageview\" ||\n    !msg.payload ||\n    !msg.payload.page ||\n    msg.payload.page.path !== \"/patient\"\n) {\n    return [null, null, null];\n}\n\n\n// =====================================================\n// Récupération client + patient\n// =====================================================\n\nconst socketId =\n    msg._client?.socketId;\n\nconst patientId =\n    msg.payload?.query?.patient;\n\n\nif (!socketId || !patientId) {\n    return [null, null, null];\n}\n\n\n// =====================================================\n// Vérification simple de l'identifiant\n// =====================================================\n\nif (\n    !/^[a-zA-Z0-9._:-]+$/.test(patientId)\n) {\n    return [null, null, null];\n}\n\n\n// =====================================================\n// Session propre à ce navigateur\n// =====================================================\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nsessions[socketId] = {\n\n    patient_id:\n        patientId,\n\n    periodeType:\n        \"day\",\n\n    dateReference:\n        Date.now()\n\n};\n\n\nflow.set(\n    \"patientSessions\",\n    sessions\n);\n\n\n// =====================================================\n// SORTIE 1 : mettre le dropdown sur Jour\n// =====================================================\n\nlet msgDropdown = {\n    ...msg,\n    payload: \"day\"\n};\n\n\n// =====================================================\n// SORTIE 2 : lancer réellement la navigation\n// =====================================================\n\nlet msgNavigation = {\n    ...msg,\n    payload: \"day\"\n};\n\n\n// =====================================================\n// SORTIE 3 : charger les infos patient\n// =====================================================\n\nlet msgPatient = {\n    ...msg,\n    patient_id: patientId\n};\n\n\nreturn [\n    msgPatient,\n    msgDropdown,\n    msgNavigation\n];",
+    "func": "// LoRaPulse V2.2 : vérifier la session réelle du socket.\nconst __lpSecurity = global.get(\"lorapulseConfig\");\nconst __lpSocket = msg._client?.socketId;\nconst __lpUser = await __lpSecurity?.socketUser(__lpSocket);\nif (!__lpUser) return [null,null,null];\nmsg._client = {socketId: __lpSocket};\n// =====================================================\n// Vérification : ouverture de la page /patient\n// =====================================================\n\nif (\n    msg.topic !== \"$pageview\" ||\n    !msg.payload ||\n    !msg.payload.page ||\n    msg.payload.page.path !== \"/patient\"\n) {\n    return [null, null, null];\n}\n\n\n// =====================================================\n// Récupération client + patient\n// =====================================================\n\nconst socketId =\n    msg._client?.socketId;\n\nconst patientId =\n    msg.payload?.query?.patient;\n\n\nif (!socketId || !patientId || !__lpUser.patients.includes(patientId)) {\n    const old = flow.get(\"patientSessions\") || {};\n    delete old[socketId];\n    flow.set(\"patientSessions\",old);\n    return [null, null, null];\n}\n\n\n// =====================================================\n// Vérification simple de l'identifiant\n// =====================================================\n\nif (\n    !/^[a-zA-Z0-9._:-]+$/.test(patientId)\n) {\n    return [null, null, null];\n}\n\n\n// =====================================================\n// Session propre à ce navigateur\n// =====================================================\n\nlet sessions =\n    flow.get(\"patientSessions\") || {};\n\n\nsessions[socketId] = {\n\n    patient_id:\n        patientId,\n\n    periodeType:\n        \"day\",\n\n    dateReference:\n        Date.now()\n\n};\n\n\nflow.set(\n    \"patientSessions\",\n    sessions\n);\n\n\n// =====================================================\n// SORTIE 1 : mettre le dropdown sur Jour\n// =====================================================\n\nlet msgDropdown = {\n    ...msg,\n    payload: \"day\"\n};\n\n\n// =====================================================\n// SORTIE 2 : lancer réellement la navigation\n// =====================================================\n\nlet msgNavigation = {\n    ...msg,\n    payload: \"day\"\n};\n\n\n// =====================================================\n// SORTIE 3 : charger les infos patient\n// =====================================================\n\nlet msgPatient = {\n    ...msg,\n    patient_id: patientId\n};\n\n\nreturn [\n    msgPatient,\n    msgDropdown,\n    msgNavigation\n];",
     "outputs": 3,
     "timeout": 0,
     "noerr": 0,
@@ -713,7 +643,7 @@
         "43cfb030e505b2a4"
       ],
       [
-        "b56a6e1a3790b62e"
+        "89aa8268189d9361"
       ],
       [
         "bceb5aca5b6a8512"
@@ -725,7 +655,7 @@
     "type": "function",
     "z": "05a820989e521070",
     "name": "SQL nom patient",
-    "func": "const patientId =\n    String(msg.patient_id || \"\");\n\nif (!/^[a-zA-Z0-9._:-]+$/.test(patientId)) {\n    return null;\n}\n\nmsg.topic = `\nSELECT\n    patient_id,\n    nom,\n    device_id\nFROM patients\nWHERE patient_id = '${patientId}'\nAND actif = 1\nLIMIT 1;\n`;\n\nreturn msg;",
+    "func": "// LoRaPulse V2.2 : vérifier la session réelle du socket.\nconst __lpSecurity = global.get(\"lorapulseConfig\");\nconst __lpSocket = msg._client?.socketId;\nconst __lpUser = await __lpSecurity?.socketUser(__lpSocket);\nif (!__lpUser) return null;\nmsg._client = {socketId: __lpSocket};\nif (!__lpUser.patients.includes(msg.patient_id)) return null;\nconst patientId =\n    String(msg.patient_id || \"\");\n\nif (!/^[a-zA-Z0-9._:-]+$/.test(patientId)) {\n    return null;\n}\n\nmsg.topic = `\nSELECT\n    patient_id,\n    nom,\n    device_id\nFROM patients\nWHERE patient_id = '${patientId}'\nAND actif = 1\nLIMIT 1;\n`;\n\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -761,7 +691,7 @@
     "type": "function",
     "z": "05a820989e521070",
     "name": "Préparer entête patient",
-    "func": "let rows = msg.payload || [];\n\nif (rows.length === 0) {\n    return null;\n}\n\nmsg.payload = {\n    patient_id: rows[0].patient_id,\n    nom: rows[0].nom,\n    device_id: rows[0].device_id\n};\n\nreturn msg;",
+    "func": "// LoRaPulse V2.2 : vérifier la session réelle du socket.\nconst __lpSecurity = global.get(\"lorapulseConfig\");\nconst __lpSocket = msg._client?.socketId;\nconst __lpUser = await __lpSecurity?.socketUser(__lpSocket);\nif (!__lpUser) return null;\nmsg._client = {socketId: __lpSocket};\nlet rows = msg.payload || [];\n\nif (rows.length === 0 || !__lpUser.patients.includes(rows[0].patient_id)) {\n    return null;\n}\n\nmsg.payload = {\n    patient_id: rows[0].patient_id,\n    nom: rows[0].nom,\n    device_id: rows[0].device_id\n};\n\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -789,9 +719,9 @@
     "height": 0,
     "head": "",
     "format": "<template>\n\n    <Teleport v-if=\"mounted\" to=\"#app-bar-title\">\n\n        <div class=\"patient-app-header\">\n\n            <div class=\"patient-left\">\n\n                <button\n                    class=\"back-button\"\n                    @click=\"retour\"\n                >\n                    ← Mes patients\n                </button>\n\n                <div class=\"patient-name\">\n                    {{ patient.nom }}\n                </div>\n\n            </div>\n\n\n            <div class=\"patient-logo\">\n                LoRaPulse\n            </div>\n\n        </div>\n\n    </Teleport>\n\n</template>\n\n\n<script>\n    export default {\n\n    data() {\n        return {\n\n            mounted: false,\n\n            patient: {\n                nom: \"\"\n            }\n\n        }\n    },\n\n\n    mounted() {\n        this.mounted = true\n    },\n\n\n    watch: {\n\n        msg: {\n\n            immediate: true,\n            deep: true,\n\n            handler(msg) {\n\n                if (\n                    msg?.payload?.nom\n                ) {\n\n                    this.patient =\n                        msg.payload\n\n                }\n\n            }\n\n        }\n\n    },\n\n\n    methods: {\n\n        retour() {\n\n            window.location.href =\n                \"/dashboard/patients\"\n\n        }\n\n    }\n\n}\n</script>\n\n\n<style>\n    .patient-app-header {\n        display: flex;\n        align-items: center;\n        width: 100%;\n    }\n\n\n    .patient-left {\n        display: flex;\n        align-items: center;\n        gap: 20px;\n    }\n\n\n    .back-button {\n\n        background: transparent;\n\n        color: #19c37d;\n\n        border:\n            1px solid rgba(25, 195, 125, 0.55);\n\n        border-radius: 9px;\n\n        padding:\n            8px 14px;\n\n        font-size: 14px;\n\n        font-weight: 700;\n\n        cursor: pointer;\n\n        transition:\n            background 0.2s ease,\n            border-color 0.2s ease;\n    }\n\n\n    .back-button:hover {\n\n        background:\n            rgba(25, 195, 125, 0.10);\n\n        border-color:\n            #19c37d;\n    }\n\n\n    .patient-name {\n\n        color: #e8fff1;\n\n        font-size: 21px;\n\n        font-weight: 800;\n    }\n\n\n    .patient-logo {\n\n        position: absolute;\n\n        left: 50%;\n\n        transform:\n            translateX(-50%);\n\n        color: #19c37d;\n\n        font-size: 24px;\n\n        font-weight: 900;\n\n        letter-spacing: 1px;\n    }\n</style>",
-    "storeOutMessages": true,
+    "storeOutMessages": false,
     "passthru": true,
-    "resendOnRefresh": true,
+    "resendOnRefresh": false,
     "templateScope": "widget:page",
     "className": "",
     "x": 1360,
@@ -801,62 +731,11 @@
     ]
   },
   {
-    "id": "b56a6e1a3790b62e",
-    "type": "ui-dropdown",
-    "z": "05a820989e521070",
-    "group": "c783a731235685f8",
-    "name": "Période",
-    "label": "Période",
-    "tooltip": "",
-    "order": 1,
-    "width": 0,
-    "height": 0,
-    "passthru": true,
-    "multiple": false,
-    "chips": true,
-    "clearable": false,
-    "options": [
-      {
-        "label": "Jour",
-        "value": "day",
-        "type": "str"
-      },
-      {
-        "label": "Semaine",
-        "value": "week",
-        "type": "str"
-      },
-      {
-        "label": "Mois",
-        "value": "month",
-        "type": "str"
-      },
-      {
-        "label": "Année",
-        "value": "year",
-        "type": "str"
-      }
-    ],
-    "payload": "",
-    "topic": "topic",
-    "topicType": "msg",
-    "className": "",
-    "typeIsComboBox": true,
-    "msgTrigger": "onChange",
-    "x": 380,
-    "y": 580,
-    "wires": [
-      [
-        "bceb5aca5b6a8512"
-      ]
-    ]
-  },
-  {
     "id": "bc386088e3c483d0",
     "type": "function",
     "z": "05a820989e521070",
     "name": "Navigation vers patient",
-    "func": "const patientId =\n    String(msg.payload || \"\");\n\nif (\n    !/^[a-zA-Z0-9._:-]+$/.test(patientId)\n) {\n    return null;\n}\n\nmsg.payload = {\n    page: \"Patient\",\n    query: {\n        patient: patientId\n    }\n};\n\nreturn msg;",
+    "func": "// LoRaPulse V2.2 : vérifier la session réelle du socket.\nconst __lpSecurity = global.get(\"lorapulseConfig\");\nconst __lpSocket = msg._client?.socketId;\nconst __lpUser = await __lpSecurity?.socketUser(__lpSocket);\nif (!__lpUser) return null;\nmsg._client = {socketId: __lpSocket};\nif (!__lpUser.patients.includes(msg.payload)) return null;\nconst patientId =\n    String(msg.payload || \"\");\n\nif (\n    !/^[a-zA-Z0-9._:-]+$/.test(patientId)\n) {\n    return null;\n}\n\nmsg.payload = {\n    page: \"Patient\",\n    query: {\n        patient: patientId\n    }\n};\n\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -935,23 +814,137 @@
     ]
   },
   {
+    "id": "2ad5fc06ebe7d773",
+    "type": "ui-template",
+    "z": "05a820989e521070",
+    "group": "c783a731235685f8",
+    "page": "",
+    "ui": "",
+    "name": "Qualité liaison LoRaWAN",
+    "order": 1,
+    "width": 0,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n    <div class=\"lp-radio\">\n\n        <div class=\"lp-radio-title\">\n            Liaison LoRaWAN\n        </div>\n\n        <div class=\"lp-radio-grid\">\n\n            <div class=\"lp-radio-card\">\n                <div class=\"lp-radio-label\">RSSI</div>\n\n                <div class=\"lp-radio-value\">\n                    {{ formatValue(rssi, \"dBm\") }}\n                </div>\n\n                <div class=\"lp-radio-description\">\n                    Puissance du signal reçu\n                </div>\n            </div>\n\n            <div class=\"lp-radio-card\">\n                <div class=\"lp-radio-label\">SNR</div>\n\n                <div class=\"lp-radio-value\">\n                    {{ formatValue(snr, \"dB\") }}\n                </div>\n\n                <div class=\"lp-radio-description\">\n                    Rapport signal sur bruit\n                </div>\n            </div>\n\n        </div>\n\n        <div class=\"lp-radio-footer\">\n            {{ status }}\n        </div>\n\n    </div>\n</template>\n\n<script>\n    export default {\n\n    data() {\n        return {\n            rssi: null,\n            snr: null,\n            timestamp: null,\n            status: \"Chargement...\",\n            timer: null,\n            loading: false\n        }\n    },\n\n    mounted() {\n        this.loadRadio()\n\n        this.timer = setInterval(() => {\n            this.loadRadio()\n        }, 30000)\n    },\n\n    unmounted() {\n        clearInterval(this.timer)\n    },\n\n    methods: {\n\n        formatValue(value, unit) {\n            if (!Number.isFinite(value)) {\n                return \"—\"\n            }\n\n            return value.toLocaleString(\"fr-FR\") + \" \" + unit\n        },\n\n        async loadRadio() {\n\n            if (this.loading) return\n\n            this.loading = true\n\n            try {\n\n                const params = new URLSearchParams(\n                    window.location.search\n                )\n\n                const patient = params.get(\"patient\")\n\n                if (!patient) {\n                    throw new Error(\"Patient non sélectionné\")\n                }\n\n                const response = await fetch(\n                    \"/dashboard/api/patient/radio?patient=\" +\n                    encodeURIComponent(patient),\n                    {\n                        credentials: \"same-origin\",\n                        cache: \"no-store\"\n                    }\n                )\n\n                if (!response.ok) {\n                    throw new Error(\"Données indisponibles\")\n                }\n\n                const data = await response.json()\n\n                this.rssi = data.rssi\n                this.snr = data.snr\n                this.timestamp = data.timestamp\n\n                if (this.timestamp) {\n\n                    const date = new Date(\n                        this.timestamp\n                    ).toLocaleString(\"fr-FR\")\n\n                    this.status =\n                        \"Dernière mesure reçue : \" + date\n\n                    if (this.rssi === null &&\n                        this.snr === null) {\n\n                        this.status +=\n                            \" — Métadonnées radio indisponibles\"\n                    }\n\n                } else {\n\n                    this.status =\n                        \"Aucune mesure enregistrée\"\n                }\n\n            } catch (error) {\n\n                this.rssi = null\n                this.snr = null\n                this.timestamp = null\n                this.status = \"Données radio indisponibles\"\n\n            } finally {\n\n                this.loading = false\n            }\n        }\n    }\n}\n</script>\n\n<style>\n    .lp-radio {\n        background: #0b1510;\n        border: 1px solid rgba(25, 195, 125, 0.18);\n        border-radius: 14px;\n        padding: 18px;\n    }\n\n    .lp-radio-title {\n        color: #19c37d;\n        font-size: 19px;\n        font-weight: 800;\n        margin-bottom: 16px;\n    }\n\n    .lp-radio-grid {\n        display: grid;\n        grid-template-columns: repeat(2, minmax(0, 1fr));\n        gap: 14px;\n    }\n\n    .lp-radio-card {\n        background: #14221a;\n        border: 1px solid rgba(25, 195, 125, 0.12);\n        border-radius: 10px;\n        padding: 16px;\n    }\n\n    .lp-radio-label {\n        color: #a4b9ad;\n        font-size: 14px;\n        font-weight: 600;\n    }\n\n    .lp-radio-value {\n        color: #19c37d;\n        font-size: 32px;\n        font-weight: 800;\n        margin: 8px 0;\n    }\n\n    .lp-radio-description {\n        color: #a4b9ad;\n        font-size: 12px;\n    }\n\n    .lp-radio-footer {\n        color: #82988a;\n        font-size: 12px;\n        margin-top: 16px;\n    }\n\n    @media (max-width: 500px) {\n\n        .lp-radio-grid {\n            grid-template-columns: 1fr;\n        }\n    }\n</style>",
+    "storeOutMessages": true,
+    "passthru": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 310,
+    "y": 860,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "89aa8268189d9361",
+    "type": "ui-template",
+    "z": "05a820989e521070",
+    "group": "c783a731235685f8",
+    "page": "",
+    "ui": "",
+    "name": "Navigation historique",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n\n    <div class=\"lp-history-nav\">\n\n        <div class=\"lp-history-title\">\n            Historique cardiaque\n        </div>\n\n        <!-- Selection de la periode -->\n\n        <div class=\"lp-period-tabs\">\n\n            <button\n                v-for=\"periode in periodes\"\n                :key=\"periode.value\"\n                :class=\"{ active: mode === periode.value }\"\n                :aria-pressed=\"mode === periode.value\"\n                @click=\"changerMode(periode.value)\"\n            >\n                {{ periode.label }}\n            </button>\n\n        </div>\n\n        <!-- Navigation classique -->\n\n        <div\n            v-if=\"mode !== 'custom'\"\n            class=\"lp-navigation-row\"\n        >\n\n            <button\n                class=\"lp-arrow\"\n                aria-label=\"Période précédente\"\n                @click=\"naviguer('previous')\"\n            >\n                <svg viewBox=\"0 0 24 24\">\n                    <path d=\"M15 18l-6-6 6-6\"/>\n                </svg>\n            </button>\n\n            <div class=\"lp-period-label\">\n                {{ label }}\n            </div>\n\n            <button\n                class=\"lp-arrow\"\n                aria-label=\"Période suivante\"\n                @click=\"naviguer('next')\"\n            >\n                <svg viewBox=\"0 0 24 24\">\n                    <path d=\"M9 18l6-6-6-6\"/>\n                </svg>\n            </button>\n\n        </div>\n\n        <!-- Navigation personnalisee -->\n\n        <div v-else class=\"lp-custom-period\">\n\n            <div class=\"lp-date-grid\">\n\n                <div class=\"lp-date-field\">\n\n                    <label>Date de début</label>\n\n                    <input\n                        type=\"date\"\n                        v-model=\"debut\"\n                        :max=\"fin || today\"\n                    />\n\n                </div>\n\n                <div class=\"lp-date-field\">\n\n                    <label>Date de fin</label>\n\n                    <input\n                        type=\"date\"\n                        v-model=\"fin\"\n                        :min=\"debut\"\n                        :max=\"today\"\n                    />\n\n                </div>\n\n                <button\n                    class=\"lp-apply-button\"\n                    :disabled=\"!valid\"\n                    @click=\"appliquer\"\n                >\n                    Appliquer\n                </button>\n\n            </div>\n\n            <div v-if=\"!valid\" class=\"lp-date-error\">\n                Sélectionnez une période valide\n                de 366 jours maximum.\n            </div>\n\n            <div class=\"lp-period-label\">\n                {{ label }}\n            </div>\n\n        </div>\n\n    </div>\n\n</template>\n\n<script>\n    export default {\n\n    data() {\n\n        const date = new Date();\n\n        const today =\n            date.getFullYear() + \"-\" +\n            String(date.getMonth() + 1).padStart(2, \"0\") + \"-\" +\n            String(date.getDate()).padStart(2, \"0\");\n\n        return {\n\n            mode: \"day\",\n\n            label: \"Chargement...\",\n\n            today: today,\n\n            debut: today,\n\n            fin: today,\n\n            periodes: [\n                { label: \"Jour\", value: \"day\" },\n                { label: \"Semaine\", value: \"week\" },\n                { label: \"Mois\", value: \"month\" },\n                { label: \"Année\", value: \"year\" },\n                { label: \"Personnalisée\", value: \"custom\" }\n            ]\n\n        };\n\n    },\n\n\n    computed: {\n\n        valid() {\n\n            return Boolean(\n                this.debut &&\n                this.fin &&\n                this.debut <= this.fin &&\n                this.fin <= this.today &&\n                Date.parse(this.fin) -\n                Date.parse(this.debut) <= 365 * 86400000\n            );\n\n        }\n\n    },\n\n\n    watch: {\n\n        msg: {\n\n            immediate: true,\n\n            handler(msg) {\n\n                if (!msg) return;\n\n                if (msg.topic === \"period-label\") {\n\n                    this.label = String(msg.payload);\n\n                    return;\n\n                }\n\n                const modes = [\n                    \"day\",\n                    \"week\",\n                    \"month\",\n                    \"year\",\n                    \"custom\"\n                ];\n\n                if (modes.includes(msg.payload)) {\n\n                    this.mode = msg.payload;\n\n                    this.today =\n                        this.dateLocale(new Date());\n\n                    this.debut = this.today;\n                    this.fin = this.today;\n\n                }\n\n            }\n\n        }\n\n    },\n\n\n    methods: {\n\n        dateLocale(date) {\n\n            return date.getFullYear() + \"-\" +\n\n                String(\n                    date.getMonth() + 1\n                ).padStart(2, \"0\") + \"-\" +\n\n                String(\n                    date.getDate()\n                ).padStart(2, \"0\");\n\n        },\n\n\n        changerMode(mode) {\n\n            if (this.mode === mode) return;\n\n            this.mode = mode;\n\n            this.label = \"Chargement...\";\n\n            this.send({\n                topic: \"period-mode\",\n                payload: mode\n            });\n\n        },\n\n\n        naviguer(direction) {\n\n            if (this.mode === \"custom\") {\n                return;\n            }\n\n            this.label = \"Chargement...\";\n\n            this.send({\n                topic: direction,\n                payload: true\n            });\n\n        },\n\n\n        appliquer() {\n\n            if (!this.valid) return;\n\n            this.label = \"Chargement...\";\n\n            this.send({\n                topic: \"custom-period\",\n                payload: {\n                    debut: this.debut,\n                    fin: this.fin\n                }\n            });\n\n        }\n\n    }\n\n}\n\n</script>\n\n<style>\n\n.lp-history-nav {\n\n    width: 100%;\n\n    background: #101713;\n\n    border: 1px solid\n        rgba(25, 195, 125, 0.18);\n\n    border-radius: 18px;\n\n    padding: 22px;\n\n    box-sizing: border-box;\n\n    color: #e8fff1;\n\n}\n\n.lp-history-title {\n\n    font-size: 23px;\n\n    font-weight: 800;\n\n    margin-bottom: 20px;\n\n}\n\n/* SELECTION DE LA PERIODE */\n\n.lp-period-tabs {\n\n    display: grid;\n\n    grid-template-columns:\n        repeat(5, minmax(0, 1fr));\n\n    gap: 5px;\n\n    padding: 5px;\n\n    background: #0a100c;\n\n    border: 1px solid #29382e;\n\n    border-radius: 12px;\n\n}\n\n.lp-period-tabs button {\n\n    min-height: 44px;\n\n    padding: 10px 12px;\n\n    background: transparent;\n\n    color: #9fb3a6;\n\n    font-size: 15px;\n\n    font-weight: 600;\n\n    border: 1px solid transparent;\n\n    border-radius: 8px;\n\n    cursor: pointer;\n\n    transition: all 0.18s ease;\n\n}\n\n.lp-period-tabs button:hover {\n\n    background: #19271e;\n\n    color: #e8fff1;\n\n}\n\n.lp-period-tabs button.active {\n\n    background: #19382a;\n\n    border-color: #347b50;\n\n    color: #79dfa3;\n\n}\n\n/* NAVIGATION CLASSIQUE */\n\n.lp-navigation-row {\n\n    display: grid;\n\n    grid-template-columns: 44px 1fr 44px;\n\n    align-items: center;\n\n    gap: 12px;\n\n    max-width: 650px;\n\n    margin: 22px auto 0;\n\n}\n\n.lp-arrow {\n\n    width: 44px;\n\n    height: 44px;\n\n    display: flex;\n\n    align-items: center;\n\n    justify-content: center;\n\n    background: #18251c;\n\n    border: 1px solid #34463a;\n\n    border-radius: 10px;\n\n    color: #79dfa3;\n\n    cursor: pointer;\n\n    transition: all 0.18s ease;\n\n}\n\n.lp-arrow:hover {\n\n    background: #244b34;\n\n    border-color: #69be83;\n\n}\n\n.lp-arrow svg {\n\n    width: 22px;\n\n    height: 22px;\n\n    fill: none;\n\n    stroke: currentColor;\n\n    stroke-width: 2;\n\n    stroke-linecap: round;\n\n    stroke-linejoin: round;\n\n}\n\n.lp-period-label {\n\n    text-align: center;\n\n    font-size: 19px;\n\n    font-weight: 700;\n\n    color: #e8fff1;\n\n}\n\n/* PERIODE PERSONNALISEE */\n\n.lp-custom-period {\n\n    margin-top: 20px;\n\n}\n\n.lp-date-grid {\n\n    display: grid;\n\n    grid-template-columns:\n        1fr 1fr auto;\n\n    align-items: end;\n\n    gap: 16px;\n\n}\n\n.lp-date-field {\n\n    display: flex;\n\n    flex-direction: column;\n\n    gap: 8px;\n\n    min-width: 0;\n\n}\n\n.lp-date-field label {\n\n    font-size: 13px;\n\n    font-weight: 600;\n\n    color: #a7bdb0;\n\n}\n\n.lp-date-field input {\n\n    width: 100%;\n\n    min-height: 44px;\n\n    padding: 10px 14px;\n\n    background: #17231b;\n\n    border: 1px solid #34463a;\n\n    border-radius: 9px;\n\n    color: #e8fff1;\n\n    color-scheme: dark;\n\n    font-size: 15px;\n\n    box-sizing: border-box;\n\n}\n\n.lp-date-field input:focus {\n\n    outline: none;\n\n    border-color: #69be83;\n\n}\n\n.lp-apply-button {\n\n    min-height: 44px;\n\n    padding: 10px 30px;\n\n    background: #69be83;\n\n    color: #08150c;\n\n    font-size: 15px;\n\n    font-weight: 700;\n\n    border-radius: 9px;\n\n    cursor: pointer;\n\n}\n\n.lp-apply-button:hover {\n\n    background: #8ad39f;\n\n}\n\n.lp-apply-button:disabled {\n\n    opacity: 0.4;\n\n    cursor: not-allowed;\n\n}\n\n.lp-custom-period .lp-period-label {\n\n    margin-top: 20px;\n\n}\n\n.lp-date-error {\n\n    color: #ffb74d;\n\n    font-size: 13px;\n\n    margin-top: 12px;\n\n}\n\n/* RESPONSIVE */\n\n@media (max-width: 700px) {\n\n    .lp-history-nav {\n\n        padding: 14px;\n\n    }\n\n    .lp-period-tabs {\n\n        grid-template-columns:\n            repeat(2, minmax(0, 1fr));\n\n    }\n\n    .lp-period-tabs button:last-child {\n\n        grid-column: span 2;\n\n    }\n\n    .lp-date-grid {\n\n        grid-template-columns: 1fr;\n\n    }\n\n    .lp-period-label {\n\n        font-size: 15px;\n\n    }\n\n}\n\n</style>",
+    "storeOutMessages": false,
+    "passthru": false,
+    "resendOnRefresh": false,
+    "templateScope": "local",
+    "className": "",
+    "x": 300,
+    "y": 740,
+    "wires": [
+      [
+        "d10aa575f6575600"
+      ]
+    ]
+  },
+  {
+    "id": "d10aa575f6575600",
+    "type": "switch",
+    "z": "05a820989e521070",
+    "name": "Action navigation",
+    "property": "topic",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "previous",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "next",
+        "vt": "str"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 3,
+    "x": 490,
+    "y": 620,
+    "wires": [
+      [
+        "0b8080d643743033"
+      ],
+      [
+        "d4cbe20db291d4aa"
+      ],
+      [
+        "bceb5aca5b6a8512"
+      ]
+    ]
+  },
+  {
+    "id": "f36889fb717c487b",
+    "type": "ui-template",
+    "z": "05a820989e521070",
+    "group": "c783a731235685f8",
+    "page": "",
+    "ui": "",
+    "name": "Configuration Holter V2",
+    "order": 2,
+    "width": 0,
+    "height": 0,
+    "head": "",
+    "format": "<template>\n  <div class=\"lp-config\">\n    <details v-if=\"state\" class=\"lp-config-box\">\n      <summary>\n        <span>Configuration du Holter</span>\n        <span class=\"lp-cfg-badge\" :class=\"state.mode==='simulation'?'lp-cfg-sim':''\">\n          {{ state.mode==='simulation'?'Simulation':state.mode==='radio'?'LoRaWAN':'Non activée' }}\n        </span>\n      </summary>\n      <div class=\"lp-cfg-body\">\n        <p v-if=\"state.mode==='disabled'\" class=\"lp-cfg-muted\">La configuration distante n'est pas activée pour cet appareil.</p>\n        <p v-else-if=\"!state.canConfigure\" class=\"lp-cfg-muted\">Finaliser le patient dans Administration.</p>\n        <template v-else>\n          <div class=\"lp-cfg-summary\">\n            <div>\n              <span class=\"lp-cfg-muted\">Derniers paramètres confirmés</span>\n              <strong v-if=\"state.lastConfirmed\">{{ state.lastConfirmed.low }} – {{ state.lastConfirmed.high }} BPM</strong>\n              <strong v-else>Non connus</strong>\n              <small v-if=\"state.lastConfirmed\">{{ state.lastConfirmed.confirmation }} s de confirmation · envoi {{ state.lastConfirmed.period }} s · {{ optionLabel(state.lastConfirmed.options) }}</small>\n              <small v-else>Les champs ci-dessous utilisent les valeurs par défaut du prototype.</small>\n            </div>\n            <div v-if=\"state.active\">\n              <span class=\"lp-cfg-muted\">Commande #{{ state.active.id }}</span>\n              <strong :class=\"statusClass(state.active.status)\">{{ statusLabel(state.active.status) }}</strong>\n              <small>{{ new Date(state.active.updated_at).toLocaleString('fr-FR') }}</small>\n            </div>\n            <div v-else-if=\"state.busy\"><strong>Une commande antérieure est encore en cours pour cet appareil.</strong></div>\n          </div>\n          <form class=\"lp-cfg-fields\" @submit.prevent=\"submit\">\n            <label>Seuil inférieur (BPM)<input v-model.number=\"form.low\" required type=\"number\" min=\"10\" max=\"249\" :disabled=\"state.busy||working\"/></label>\n            <label>Seuil supérieur (BPM)<input v-model.number=\"form.high\" required type=\"number\" min=\"11\" max=\"250\" :disabled=\"state.busy||working\"/></label>\n            <label>Confirmation (s)<input v-model.number=\"form.confirmation\" required type=\"number\" min=\"1\" max=\"120\" :disabled=\"state.busy||working\"/></label>\n            <label>Intervalle LoRaWAN (s)<input v-model.number=\"form.period\" required type=\"number\" min=\"60\" max=\"3600\" :disabled=\"state.busy||working\"/></label>\n            <div class=\"lp-cfg-options\">\n              <label><input v-model=\"form.irregular\" type=\"checkbox\" :disabled=\"state.busy||working\"/> Détection d'irrégularités RR</label>\n              <label><input v-model=\"form.absence\" type=\"checkbox\" :disabled=\"state.busy||working\"/> Détection d'absence de pic</label>\n            </div>\n            <div class=\"lp-cfg-actions\">\n              <button type=\"button\" class=\"lp-cfg-secondary\" @click=\"loadForm(state.defaults)\" :disabled=\"state.busy||working\">Valeurs par défaut</button>\n              <button type=\"submit\" class=\"lp-cfg-primary\" :disabled=\"state.busy||working\">Envoyer la configuration{{ state.mode==='simulation'?' (simulation)':'' }}</button>\n            </div>\n          </form>\n          <div v-if=\"state.active?.status==='sim_wait'\" class=\"lp-cfg-simulation\">\n            <span>Simulation — aucun paquet radio n'est émis.</span>\n            <button type=\"button\" :disabled=\"working\" @click=\"simulate(0)\">Simuler l'acceptation</button>\n            <button type=\"button\" :disabled=\"working\" @click=\"simulate(1)\">Simuler le refus</button>\n          </div>\n          <div v-if=\"state.active?.status==='local'\" class=\"lp-cfg-simulation\">\n            <span>En attente de publication MQTT.</span>\n            <button type=\"button\" :disabled=\"working\" @click=\"cancel\">Annuler avant publication</button>\n          </div>\n          <p v-if=\"state.active && ['submitted','queued_ttn','sent_ttn','failed_ttn'].includes(state.active.status)\" class=\"lp-cfg-muted\">\n            Aucune nouvelle commande n'est autorisée avant confirmation. En classe A, la réception dépend d'un prochain uplink.\n          </p>\n        </template>\n        <p v-if=\"message\" role=\"status\" class=\"lp-cfg-info\">{{message}}</p>\n        <p v-if=\"error\" role=\"alert\" class=\"lp-cfg-error\">{{error}}</p>\n        <details v-if=\"state.history.length\" class=\"lp-cfg-journal\">\n          <summary>Journal des commandes</summary>\n          <div class=\"lp-cfg-table-scroll\"><table>\n            <thead><tr><th>Date</th><th>N°</th><th>Seuils</th><th>Confirmation</th><th>Intervalle</th><th>État</th></tr></thead>\n            <tbody><tr v-for=\"c in state.history\" :key=\"c.id\"><td>{{ new Date(c.requested_at).toLocaleString('fr-FR') }}</td><td>{{ c.id }}</td><td>{{ c.low }}–{{ c.high }}</td><td>{{ c.confirmation }} s</td><td>{{ c.period }} s</td><td :class=\"statusClass(c.status)\">{{statusLabel(c.status)}}</td></tr></tbody>\n          </table></div>\n        </details>\n      </div>\n    </details>\n    <p v-else-if=\"error\" class=\"lp-cfg-error\">{{error}}</p>\n  </div>\n</template>\n<script>\nexport default {\n  data(){return {state:null,form:{low:50,high:130,confirmation:10,period:300,irregular:true,absence:true},working:false,error:\"\",message:\"\",timer:null,generation:0}},\n  computed:{\n    patientId(){return String(this.$route?.query?.patient || new URLSearchParams(window.location.search).get(\"patient\") || \"\")}\n  },\n  watch:{\n    patientId(){this.generation++;this.state=null;this.error=\"\";this.message=\"\";this.refresh(true)}\n  },\n  mounted(){this.refresh(true);this.timer=setInterval(()=>{if(!this.working)this.refresh(false)},4000)},\n  beforeUnmount(){this.generation++;clearInterval(this.timer)},\n  methods:{\n    statusLabel(v){return ({local:\"En attente locale\",submitted:\"Publication demandée (non confirmée)\",queued_ttn:\"En file chez TTN\",sent_ttn:\"Émis par TTN — ACK attendu\",failed_ttn:\"Échec signalé par TTN — à vérifier\",sim_wait:\"Confirmation simulée attendue\",applied:\"Configuration confirmée\",rejected:\"Configuration refusée\",cancelled:\"Annulée\"})[v]||v},\n    statusClass(v){return v===\"applied\"?\"lp-cfg-ok\":([\"rejected\",\"failed_ttn\"].includes(v)?\"lp-cfg-error\":\"lp-cfg-pending\")},\n    optionLabel(v){return [v&1?\"RR activé\":\"RR désactivé\",v&2?\"absence activée\":\"absence désactivée\"].join(\" · \")},\n    loadForm(c){this.form={low:c.low,high:c.high,confirmation:c.confirmation,period:c.period,irregular:!!(c.options&1),absence:!!(c.options&2)}},\n    async request(suffix=\"\",body=null){\n      const path=\"/dashboard/api/patient/config\"+suffix+\"?patient=\"+encodeURIComponent(this.patientId);\n      const opts={credentials:\"same-origin\",cache:\"no-store\"};\n      if(body!==null){opts.method=\"POST\";opts.headers={\"Content-Type\":\"application/json\",\"X-LoRaPulse-Request\":\"config-v2\"};opts.body=JSON.stringify(body)}\n      const res=await fetch(path,opts);\n      if(!res.ok){let detail;try{detail=(await res.json()).error}catch{}throw new Error(detail||(\"Erreur HTTP \"+res.status))}\n      return await res.json();\n    },\n    async refresh(initial){\n      if(!this.patientId)return;\n      const g=this.generation;\n      try{\n        const s=await this.request();\n        if(g!==this.generation)return;\n        if(initial||!this.state)this.loadForm(s.active||s.lastConfirmed||s.defaults);\n        this.state=s;\n      }catch(e){if(g===this.generation){this.state=null;this.error=e.message}}\n    },\n    async submit(){\n      if(this.form.low>=this.form.high){this.error=\"Le seuil inférieur doit être strictement inférieur au seuil supérieur.\";return}\n      if(!window.confirm(\"Confirmer cette demande de configuration du Holter ?\"))return;\n      await this.action(\"\",{low:this.form.low,high:this.form.high,confirmation:this.form.confirmation,period:this.form.period,options:(this.form.irregular?1:0)|(this.form.absence?2:0)},\"Demande enregistrée. Attente de confirmation.\");\n    },\n    async simulate(result){await this.action(\"/simulate\",{request_id:this.state.active.id,result},\"Acquittement simulé traité.\")},\n    async cancel(){await this.action(\"/cancel\",{request_id:this.state.active.id},\"Commande annulée.\")},\n    async action(suffix,body,text){\n      if(this.working)return;\n      const g=this.generation;\n      this.working=true;this.error=\"\";this.message=\"\";\n      try{const s=await this.request(suffix,body);if(g===this.generation){this.state=s;this.message=text}}\n      catch(e){if(g===this.generation){this.error=e.message;await this.refresh(false)}}\n      finally{this.working=false}\n    }\n  }\n}\n</script>\n<style>\n.lp-config{width:100%;color:#e8f3ec}\n.lp-config-box{border:1px solid #29382e;border-radius:13px;background:#111713;overflow:hidden}\n.lp-config-box>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px;font-size:1.12rem;font-weight:700;color:#9ad5ab;list-style:none}\n.lp-config-box>summary::before{content:'›';font-size:1.5rem;line-height:1}.lp-config-box[open]>summary::before{transform:rotate(90deg)}\n.lp-config-box>summary>span:first-of-type{margin-right:auto}.lp-cfg-badge{font-size:.77rem;border:1px solid #3c5445;border-radius:18px;padding:5px 12px;color:#a8c9b2}.lp-cfg-sim{color:#ffd180;border-color:#785d34}\n.lp-cfg-body{padding:0 20px 20px}.lp-cfg-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:6px 0 18px}.lp-cfg-summary>div{border:1px solid #29382e;border-radius:10px;background:#172119;padding:14px;display:flex;flex-direction:column;gap:6px}.lp-cfg-muted,.lp-cfg-summary small{color:#9caca2;font-size:.86rem}.lp-cfg-summary strong{font-size:1.05rem}\n.lp-cfg-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.lp-cfg-fields>label{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:#c4d2c8}.lp-cfg-fields input[type=number]{background:#1b251e;border:1px solid #415447;color:#edf7ef;padding:10px 12px;border-radius:7px;min-width:0;width:100%;font-size:1rem}\n.lp-cfg-options,.lp-cfg-actions{grid-column:1/-1;display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center}.lp-cfg-options label{display:flex;gap:8px;align-items:center}.lp-cfg-options input{accent-color:#69be83}.lp-cfg-actions{justify-content:flex-end}\n.lp-config button{cursor:pointer;padding:9px 14px;border:1px solid #4d6c56;background:#24372a;border-radius:8px;color:#c9eed3;font-weight:650}.lp-config button.lp-cfg-primary{background:#69be83;color:#0b2111;border-color:#69be83}.lp-config button:disabled,.lp-config input:disabled{opacity:.5;cursor:not-allowed}\n.lp-cfg-simulation{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border:1px solid #574c31;border-radius:9px;padding:11px;margin:12px 0;color:#f0d7a2;font-size:.9rem}.lp-cfg-simulation span{margin-right:auto}.lp-cfg-ok{color:#89d4a0}.lp-cfg-pending{color:#eac178}.lp-cfg-error{color:#f09494}.lp-cfg-info{color:#a6dcb7}.lp-cfg-info,.lp-cfg-error{margin:8px 0}\n.lp-cfg-journal{margin-top:16px;border-top:1px solid #2a382d;padding-top:12px}.lp-cfg-journal summary{cursor:pointer;color:#a2cbb0}.lp-cfg-table-scroll{overflow:auto}.lp-cfg-journal table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px;white-space:nowrap}.lp-cfg-journal th,.lp-cfg-journal td{text-align:left;padding:9px;border-bottom:1px solid #29382e}\n@media(max-width:850px){.lp-cfg-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:480px){.lp-cfg-fields,.lp-cfg-summary{grid-template-columns:1fr}.lp-config-box>summary{font-size:1rem}.lp-cfg-body{padding:0 12px 12px}}\n</style>\n",
+    "storeOutMessages": false,
+    "passthru": false,
+    "resendOnRefresh": false,
+    "templateScope": "local",
+    "className": "",
+    "x": 430,
+    "y": 940,
+    "wires": [
+      []
+    ]
+  },
+  {
     "id": "e6df345941bb3c4c",
     "type": "mqtt in",
     "z": "c50833bd5072bd58",
     "name": "Uplink TTN (à configurer)",
     "topic": "v3/your-application-id@ttn/devices/+/up",
-    "qos": "0",
+    "qos": "2",
     "datatype": "auto-detect",
     "broker": "ff76f37f6c83e85f",
     "nl": false,
     "rap": true,
     "rh": 0,
     "inputs": 0,
-    "x": 670,
+    "x": 650,
     "y": 300,
     "wires": [
       [
-        "4d8ee84d0f6b6b94"
+        "4d8ee84d0f6b6b94",
+        "d5d64252084e4c0d"
       ]
     ],
     "d": true
@@ -961,15 +954,15 @@
     "type": "function",
     "z": "c50833bd5072bd58",
     "name": "Validation uplink",
-    "func": "const payload = msg.payload;\n\nconst data = payload?.uplink_message?.decoded_payload;\nconst deviceId = payload?.end_device_ids?.device_id;\n\nif (!data || !deviceId) {\n    return null;\n}\n\n// Validation de l'identifiant\nif (!/^[a-zA-Z0-9._:-]{1,100}$/.test(deviceId)) {\n    return null;\n}\n\n// Validation des mesures\nconst bpm = Number(data.bpm);\nconst alerte = Number(data.alerte);\n\nif (\n    data.bpm == null ||\n    data.alerte == null ||\n    !Number.isFinite(bpm) ||\n    bpm < 20 ||\n    bpm > 250 ||\n    ![0, 1, 2].includes(alerte)\n) {\n    return null;\n}\n\n// Conservation des données pour la suite du flow\nmsg.mesure = {\n    device_id: deviceId,\n    bpm: bpm,\n    alerte: alerte,\n    timestamp: Date.now()\n};\n\n// Paramètres pour l'enregistrement automatique\nmsg.params = {\n    $patient_id: deviceId,\n    $device_id: deviceId,\n    $nom: deviceId\n};\n\nreturn msg;",
+    "func": "// LoRaPulse V2 - réception de mesures, compatible V1.\nconst payload = msg.payload;\nconst uplink = payload?.uplink_message;\nconst data = uplink?.decoded_payload;\nconst deviceId = payload?.end_device_ids?.device_id;\nif (!data || typeof deviceId !== \"string\" ||\n    !/^[a-zA-Z0-9._:-]{1,100}$/.test(deviceId)) return null;\n\n// Les ACK de configuration (FPort 11) ne sont pas des mesures.\n// L'ancien inject de démonstration omet volontairement le FPort.\nif ((uplink.f_port != null && uplink.f_port !== 1) ||\n    (data.kind != null && data.kind !== \"measurement\")) return null;\n\nconst alerte = data.alerte;\nlet bpm = data.bpm;\nif (!Number.isInteger(alerte) || alerte < 0 || alerte > 5 ||\n    typeof bpm !== \"number\" || !Number.isFinite(bpm) ||\n    (bpm !== 0 && (bpm < 10 || bpm > 252))) return null;\n\nif (alerte === 4 || alerte === 5 || data.bpm_valid === false) bpm = 0;\n\nlet rssi = null, snr = null;\nconst metadata = uplink.rx_metadata;\nif (Array.isArray(metadata)) {\n    const receptions = metadata.filter(entry => Number.isFinite(entry?.rssi));\n    if (receptions.length) {\n        const meilleure = receptions.reduce((a,b) => b.rssi > a.rssi ? b : a);\n        rssi = meilleure.rssi;\n        if (Number.isFinite(meilleure.snr)) snr = meilleure.snr;\n    }\n}\n// SQLite V1 : bpm NOT NULL, 0 réservé à une mesure indisponible.\nmsg.mesure = {device_id: deviceId, bpm, alerte, timestamp: Date.now(), rssi, snr};\nmsg.params = {$patient_id: deviceId, $device_id: deviceId, $nom: deviceId};\nreturn msg;\n",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 660,
-    "y": 400,
+    "x": 900,
+    "y": 420,
     "wires": [
       [
         "942af63d69c69ed4"
@@ -982,10 +975,10 @@
     "z": "c50833bd5072bd58",
     "mydb": "e3dbc448b99a60a6",
     "sqlquery": "prepared",
-    "sql": "INSERT INTO mesures (\n    patient_id,\n    timestamp,\n    bpm,\n    alerte\n)\nSELECT\n    patient_id,\n    $timestamp,\n    $bpm,\n    $alerte\nFROM patients\nWHERE device_id = $device_id\nAND actif = 1;",
+    "sql": "INSERT INTO mesures (\n    patient_id,\n    timestamp,\n    bpm,\n    alerte,\n    rssi,\n    snr\n)\nSELECT\n    patient_id,\n    $timestamp,\n    $bpm,\n    $alerte,\n    $rssi,\n    $snr\nFROM patients\nWHERE device_id = $device_id\nAND actif = 1;",
     "name": "SQLite - Enregistrement mesure",
-    "x": 770,
-    "y": 660,
+    "x": 950,
+    "y": 680,
     "wires": [
       []
     ]
@@ -998,8 +991,8 @@
     "sqlquery": "prepared",
     "sql": "INSERT INTO patients (\n    patient_id,\n    nom,\n    device_id,\n    actif,\n    configure\n)\nVALUES (\n    $patient_id,\n    $nom,\n    $device_id,\n    1,\n    0\n)\nON CONFLICT(device_id) DO NOTHING;",
     "name": "SQLite - Enregistrement Holter",
-    "x": 710,
-    "y": 500,
+    "x": 950,
+    "y": 520,
     "wires": [
       [
         "f4d79361477f42d3"
@@ -1011,15 +1004,15 @@
     "type": "function",
     "z": "c50833bd5072bd58",
     "name": "Préparation mesure",
-    "func": "const mesure = msg.mesure;\n\nif (!mesure) {\n    return null;\n}\n\nmsg.params = {\n    $device_id: mesure.device_id,\n    $timestamp: mesure.timestamp,\n    $bpm: mesure.bpm,\n    $alerte: mesure.alerte\n};\n\nreturn msg;",
+    "func": "const mesure = msg.mesure;\n\nif (!mesure) {\n    return null;\n}\n\nmsg.params = {\n    $device_id: mesure.device_id,\n    $timestamp: mesure.timestamp,\n    $bpm: mesure.bpm,\n    $alerte: mesure.alerte,\n    $rssi: mesure.rssi,\n    $snr: mesure.snr\n};\n\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 730,
-    "y": 580,
+    "x": 910,
+    "y": 600,
     "wires": [
       [
         "6d2c6e982a34e545"
@@ -1027,28 +1020,111 @@
     ]
   },
   {
-    "id": "275417c156f3b89b",
+    "id": "d5d64252084e4c0d",
+    "type": "link out",
+    "z": "c50833bd5072bd58",
+    "name": "ACK vers Configuration V2",
+    "mode": "link",
+    "links": [
+      "f1dcbc46908a44e6"
+    ],
+    "x": 1000,
+    "y": 350,
+    "wires": []
+  },
+  {
+    "id": "202c501f8d8641a0",
     "type": "inject",
     "z": "c50833bd5072bd58",
-    "name": "Test découverte Holter (simulation)",
+    "g": "a1618b8c212e4d9b",
+    "name": "SIM 1 - Stable",
     "props": [
       {
         "p": "payload"
-      },
-      {
-        "p": "topic",
-        "vt": "str"
       }
     ],
-    "repeat": "",
+    "repeat": "5",
     "crontab": "",
-    "once": false,
-    "onceDelay": 0.1,
+    "once": true,
+    "onceDelay": 2,
     "topic": "",
-    "payload": "{     \"end_device_ids\": {         \"device_id\": \"holter-test-001\"     },     \"uplink_message\": {         \"decoded_payload\": {             \"bpm\": 78.5,             \"alerte\": 0         }     } }",
-    "payloadType": "json",
-    "x": 450,
-    "y": 400,
+    "payload": "holter-test-demo-001",
+    "payloadType": "str",
+    "x": 230,
+    "y": 780,
+    "wires": [
+      [
+        "4d05e79806124ab8"
+      ]
+    ]
+  },
+  {
+    "id": "526a007ba32a4b86",
+    "type": "inject",
+    "z": "c50833bd5072bd58",
+    "g": "a1618b8c212e4d9b",
+    "name": "SIM 2 - Fréquence élevée",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 3,
+    "topic": "",
+    "payload": "holter-test-demo-002",
+    "payloadType": "str",
+    "x": 230,
+    "y": 840,
+    "wires": [
+      [
+        "4d05e79806124ab8"
+      ]
+    ]
+  },
+  {
+    "id": "d35f293b70ff454b",
+    "type": "inject",
+    "z": "c50833bd5072bd58",
+    "g": "a1618b8c212e4d9b",
+    "name": "SIM 3 - Basse / RR",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 4,
+    "topic": "",
+    "payload": "holter-test-demo-003",
+    "payloadType": "str",
+    "x": 230,
+    "y": 900,
+    "wires": [
+      [
+        "4d05e79806124ab8"
+      ]
+    ]
+  },
+  {
+    "id": "4d05e79806124ab8",
+    "type": "function",
+    "z": "c50833bd5072bd58",
+    "g": "a1618b8c212e4d9b",
+    "name": "Générateur des 3 Holters fictifs",
+    "func": "// LoRaPulse — scénario de démonstration (aucun MQTT sortant).\n// Le temps simulé avance uniquement à chaque tick Node-RED (x20).\nconst profiles = {\n    \"holter-test-demo-001\": [\n        [72,0],[74,0],[71,0],[76,0],[73,0],[70,0],[75,0],[72,0]\n    ],\n    \"holter-test-demo-002\": [\n        [82,0],[97,0],[117,0],[146,0],[151,0],[149,0],[135,0],[90,0]\n    ],\n    \"holter-test-demo-003\": [\n        [68,0],[46,0],[43,0],[39,0],[77,3],[75,3],[0,4],[0,5],[67,0]\n    ]\n};\nconst device = msg.payload;\nif (typeof device !== \"string\" || !Object.hasOwn(profiles, device)) return null;\nconst key = \"demo:\" + device;\n// Empêcher les ticks parallèles si SQLite est occupé.\nconst busyKey = key + \":busy\";\nif (context.get(busyKey)) return null;\ncontext.set(busyKey, true);\ntry {\n    const cfg = await global.get(\"lorapulseConfig\").simulationConfig(device);\n    if (!cfg) return null; // appareil retiré ou désactivé\n    const old = context.get(key);\n    const step = old ? old.step + 1 : 0;\n    const simulatedSeconds = step * 100; // inject toutes les 5 s\n    // Chaque étape du scénario dure 300 secondes simulées.\n    const [base, anomaly] = profiles[device][Math.floor(simulatedSeconds / 300) % profiles[device].length];\n    const variation = base ? Math.round(10 * Math.sin(step * 1.7)) / 10 : 0;\n    let bpm = base ? Math.round((base + variation)*10)/10 : 0;\n    let candidate = 0;\n    if (anomaly === 5 || (anomaly === 4 && !(cfg.options & 2))) candidate = 5;\n    else if (anomaly === 4) candidate = 4;\n    else if (bpm > cfg.high) candidate = 1;\n    else if (bpm < cfg.low) candidate = 2;\n    else if (anomaly === 3 && (cfg.options & 1)) candidate = 3;\n    // Confirmation approximative, quantifiée au pas de simulation.\n    const since = old && old.candidate === candidate && old.configId === cfg.id\n        ? old.since : simulatedSeconds;\n    const alert = candidate && (candidate >= 4 || simulatedSeconds-since >= cfg.confirmation) ? candidate : 0;\n    const emit = !old || old.alert !== alert || old.configId !== cfg.id ||\n        simulatedSeconds-old.last >= cfg.period;\n    context.set(key, {step,candidate,since,alert,configId:cfg.id,last:emit ? simulatedSeconds : old.last});\n    if (!emit) return null;\n    // Aucun 0 BPM n'est présenté comme une fréquence mesurée.\n    if ([4,5].includes(alert)) bpm=0;\n    const i=Object.keys(profiles).indexOf(device);\n    return {\n        topic:\"lorapulse/simulation/\"+device,\n        payload: {\n            end_device_ids:{device_id:device},\n            uplink_message:{\n                f_port:1,\n                decoded_payload:{kind:\"measurement\",bpm,bpm_valid:bpm>0,alerte:alert},\n                rx_metadata:[{rssi:-75-i*8-Math.round(3*Math.sin(step)),snr:Math.round((8.5-i*2+Math.sin(step))*10)/10}]\n            }\n        }\n    };\n} catch (e) {\n    node.error(\"Simulation LoRaPulse : \"+e.message);\n    return null;\n} finally {\n    context.set(busyKey,false);\n}\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "for (const d of [\"holter-test-demo-001\", \"holter-test-demo-002\", \"holter-test-demo-003\"]) {\n    context.set(\"demo:\"+d,undefined);\n    context.set(\"demo:\"+d+\":busy\",false);\n}",
+    "finalize": "",
+    "libs": [],
+    "x": 570,
+    "y": 840,
     "wires": [
       [
         "4d8ee84d0f6b6b94"
@@ -1075,6 +1151,222 @@
     "className": "",
     "x": 600,
     "y": 260,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "9d8239b8e6f04278",
+    "type": "inject",
+    "z": "5bc7a5680a1c4509",
+    "name": "File de commandes (2 s)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "2",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 2,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 200,
+    "y": 100,
+    "wires": [
+      [
+        "9f5ea72186864f30"
+      ]
+    ]
+  },
+  {
+    "id": "9f5ea72186864f30",
+    "type": "function",
+    "z": "5bc7a5680a1c4509",
+    "name": "Prélever une commande",
+    "func": "if (flow.get(\"lpMqttConnected\") !== true) return null;\ntry {return await global.get(\"lorapulseConfig\").poll();}\ncatch(e){node.error(\"File de configuration : \"+e.message);return null;}",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "flow.set(\"lpMqttConnected\",false);",
+    "finalize": "",
+    "libs": [],
+    "x": 460,
+    "y": 100,
+    "wires": [
+      [
+        "d6074d5be33b492a"
+      ]
+    ]
+  },
+  {
+    "id": "d6074d5be33b492a",
+    "type": "mqtt out",
+    "z": "5bc7a5680a1c4509",
+    "name": "Downlink TTN / port 10",
+    "topic": "",
+    "qos": "0",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "ff76f37f6c83e85f",
+    "x": 740,
+    "y": 100,
+    "wires": [],
+    "d": true
+  },
+  {
+    "id": "9142699abf3f410c",
+    "type": "status",
+    "z": "5bc7a5680a1c4509",
+    "name": "Connexion MQTT",
+    "scope": [
+      "d6074d5be33b492a"
+    ],
+    "x": 200,
+    "y": 160,
+    "wires": [
+      [
+        "8ba9d730229a4b4e"
+      ]
+    ]
+  },
+  {
+    "id": "8ba9d730229a4b4e",
+    "type": "function",
+    "z": "5bc7a5680a1c4509",
+    "name": "État de la connexion",
+    "func": "flow.set(\"lpMqttConnected\",msg.status?.fill===\"green\" && msg.status?.shape===\"dot\");return null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 460,
+    "y": 160,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "f1dcbc46908a44e6",
+    "type": "link in",
+    "z": "5bc7a5680a1c4509",
+    "name": "Uplinks TTN",
+    "links": [
+      "d5d64252084e4c0d"
+    ],
+    "x": 155,
+    "y": 240,
+    "wires": [
+      [
+        "ed72f0d2d0fa4e8f"
+      ]
+    ]
+  },
+  {
+    "id": "ed72f0d2d0fa4e8f",
+    "type": "function",
+    "z": "5bc7a5680a1c4509",
+    "name": "ACK applicatif / port 11",
+    "func": "try {await global.get(\"lorapulseConfig\").uplink(msg);}catch(e){node.error(e.message);}return null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 460,
+    "y": 240,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "9608cc12d5f44710",
+    "type": "mqtt in",
+    "z": "5bc7a5680a1c4509",
+    "name": "TTN down/queued",
+    "topic": "v3/your-application-id@ttn/devices/+/down/queued",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "ff76f37f6c83e85f",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 200,
+    "y": 330,
+    "wires": [
+      [
+        "7270755bbe7e4303"
+      ]
+    ],
+    "d": true
+  },
+  {
+    "id": "0e2422396d074720",
+    "type": "mqtt in",
+    "z": "5bc7a5680a1c4509",
+    "name": "TTN down/sent",
+    "topic": "v3/your-application-id@ttn/devices/+/down/sent",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "ff76f37f6c83e85f",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 200,
+    "y": 390,
+    "wires": [
+      [
+        "7270755bbe7e4303"
+      ]
+    ],
+    "d": true
+  },
+  {
+    "id": "6b8abb27259342e5",
+    "type": "mqtt in",
+    "z": "5bc7a5680a1c4509",
+    "name": "TTN down/failed",
+    "topic": "v3/your-application-id@ttn/devices/+/down/failed",
+    "qos": "0",
+    "datatype": "auto-detect",
+    "broker": "ff76f37f6c83e85f",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 200,
+    "y": 450,
+    "wires": [
+      [
+        "7270755bbe7e4303"
+      ]
+    ],
+    "d": true
+  },
+  {
+    "id": "7270755bbe7e4303",
+    "type": "function",
+    "z": "5bc7a5680a1c4509",
+    "name": "Événements TTN",
+    "func": "try {await global.get(\"lorapulseConfig\").event(msg);}catch(e){node.error(e.message);}return null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 460,
+    "y": 390,
     "wires": [
       []
     ]

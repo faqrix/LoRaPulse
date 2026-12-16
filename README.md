@@ -1,84 +1,80 @@
-# LoRaPulse
+# LoRaPulse V2
 
-Prototype universitaire d'un Holter ECG connecté, réalisé en Master SYRIUS à Avignon Université (UE IoT). Il mesure la fréquence cardiaque à partir d'un signal ECG simulé, affiche les mesures localement et transmet des données synthétiques à un serveur de suivi via LoRaWAN.
+Prototype universitaire de Holter ECG connecté — Master SYRIUS, Avignon Université, UE IoT.
 
-> **Prototype pédagogique uniquement.** Non validé cliniquement. Ne pas utiliser pour surveiller des personnes ou prendre des décisions médicales. Ne pas exposer le serveur à Internet ni importer de données de santé réelles.
+> Prototype pédagogique à utiliser exclusivement avec un simulateur de signal. Non validé cliniquement ; aucune décision médicale, aucun raccordement à une personne, aucune donnée de santé réelle.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    PC[PC : PicoECG-Sim] -->|USB| P[Pico + DAC]
-    P -->|ECG analogique| A[The Things Uno]
-    A -->|USB série| R[Raspberry Pi 2]
+    PC[PicoECG-Sim] -->|USB| P[Pico + DAC]
+    P -->|Signal analogique| A[The Things Uno / ATmega32U4]
+    A -->|USB CDC : ECG, BPM, états| R[Raspberry Pi / Node-RED]
+    R --> E[(ECG binaire, 7 jours)]
     R --> L[(SQLite local)]
-    R --> H[Interface Holter]
-    A -->|LoRaWAN EU868| G[Passerelle]
-    G --> T[The Things Network]
-    T -->|MQTT| N[Node-RED serveur]
-    N --> D[(SQLite serveur)]
-    N --> M[Espace médecin]
+    R --> H[Surveillance et historique]
+    A <-->|LoRaWAN classe A| G[Passerelle EU868]
+    G <-->|TTN| T[The Things Network]
+    T <-->|MQTT TLS| N[Node-RED médecin]
+    N --> D[(SQLite)]
+    N --> M[Patients, historique, configuration]
     N --> S[Administration]
 ```
 
-## Fonctionnalités
+- Firmware V2 : acquisition à 360 Hz, BPM et RR, cinq catégories de signalement, modem RN2483 piloté par machine à états ; blocs ECG de 36 échantillons par USB.
+- Raspberry Pi : ECG en direct (10 s), historique détaillé (10 à 120 s par consultation), stockage binaire par heure, rétention de sept jours, compte administrateur pour l'éditeur ; dashboard local en lecture seule.
+- Médecin : découverte automatique des Holters, affectations, historique BPM et signalements, qualité radio, envoi de paramètres à distance et journal des acquittements.
+- Démonstration : trois Holters **simulés** distincts, alimentés automatiquement par des Inject à partir du démarrage. Aucun historique artificiel préchargé.
+- Sécurité : sessions signées, bcrypt, autorisations HTTP et WebSocket côté serveur, limitation des connexions, identifiants MQTT chiffrés par Node-RED et TLS. Voir les [limites](docs/limitations.md).
 
-- Acquisition à environ 360 Hz via Timer1 sur ATmega32U4, détection des pics R par seuil et hystérésis, calcul des intervalles RR et file circulaire d'événements.
-- Transmission série compacte à chaque battement détecté ; interface locale animée avec signal perdu après 5 secondes sans mesure.
-- Historique local SQLite : moyenne par minute, consultation des dernières 24 heures et nettoyage horaire.
-- LoRaWAN : moyenne sur 5 minutes et tentative d'envoi d'une alerte confirmée après 10 secondes ; payload de 3 octets.
-- Serveur Node-RED : découverte des Holters, historique jour/semaine/mois/année, comptes médecins et super-médecin, gestion des patients et des affectations.
-- Authentification par bcrypt, cookies de session signés et autorisations HTTP. Les protections WebSocket restent à compléter (voir [limitations](docs/limitations.md)).
+## Arborescence
 
-## Contenu
-
-| Dossier | Rôle |
+| Dossier | Contenu |
 |---|---|
-| [arduino](arduino/) | Firmware du Holter et modèle des secrets TTN |
-| [raspberry](raspberry/) | Interface locale, flows et base SQLite |
-| [doctor-dashboard](doctor-dashboard/) | Interface médecin et administration, API et authentification |
-| [database](database/) | Schéma serveur et générateur de mesures fictives |
-| [lorawan](lorawan/) | Décodeur TTN et description du protocole |
-| [ecg-simulator](ecg-simulator/) | Profils synthétiques et guide PicoECG-Sim |
-| [docs](docs/) | Architecture, scénario de démonstration et limites |
-| [scripts](scripts/) | Installation isolée et génération des secrets |
+| `arduino/` | Sketch du Holter et modèle des secrets |
+| `raspberry/` | Dashboard local complet, schéma, rétention |
+| `doctor-dashboard/` | Flows médecin, authentification, administration et configuration LoRaWAN |
+| `database/` | Schéma serveur et initialisation sans mesures |
+| `lorawan/` | Format des trames et décodeur TTN |
+| `ecg-simulator/` | Profils ECG synthétiques et instructions |
+| `scripts/` | Installation isolée et configuration TTN |
+| `tests/` | Vérifications hors ligne |
+| `docs/` | Architecture, démonstration et limites |
 
-## Démarrage rapide
+## Installation depuis un clone
 
-Prérequis Linux/WSL ou Raspberry Pi OS : Node.js >= 22, npm, Node-RED installé (`node-red` accessible), Python 3 et CLI SQLite. La version utilisée pour développer les flows était Node-RED 5.0.7 avec Dashboard 2. Les installations de dépendances natives peuvent nécessiter les outils de compilation de la distribution.
+Prérequis Linux / WSL / Raspberry Pi OS : Node.js >= 22, npm, Node-RED installé, Python 3 ; accès aux dépôts npm pour les dépendances. Les exports proviennent de Node-RED 5.0.7 côté médecin et Dashboard 2.0 1.31.0. Les versions des dépendances sont verrouillées par les fichiers package-lock.
 
-Depuis la racine du dépôt, sur le serveur médecin :
+Sur la machine médecin :
 
 ```bash
 bash doctor-dashboard/install.sh
 node-red --userDir "$HOME/.local/share/lorapulse/doctor-dashboard" --settings "$HOME/.local/share/lorapulse/doctor-dashboard/settings.js"
 ```
 
-Puis ouvrir `http://127.0.0.1:1880/dashboard/login` et se connecter avec `SuperMedecin` et le mot de passe choisi pendant l'installation. Le compte technique de l'éditeur est `admin` (mot de passe distinct).
-
-Sur la Raspberry :
+Sur la Raspberry Pi :
 
 ```bash
 bash raspberry/install.sh
 node-red --userDir "$HOME/.local/share/lorapulse/raspberry" --settings "$HOME/.local/share/lorapulse/raspberry/settings.js"
 ```
 
-Ouvrir `http://127.0.0.1:1880/dashboard/page1` depuis la Raspberry. Voir les README de chaque composant pour le matériel, MQTT et l'accès depuis un autre ordinateur.
+Les installateurs créent un runtime **neuf** hors du dépôt, ne modifient pas une installation Node-RED existante et refusent d'écraser un runtime existant. Ne pas lancer deux instances sur le même port ou le même Arduino. Arrêter l'instance de test avec Ctrl+C dans son terminal. Le port est configurable dans son fichier `.env`. Les deux machines peuvent employer le port 1880 chacune.
 
-Les installateurs créent des répertoires d'exécution séparés et refusent d'écraser une installation existante. Ils n'installent pas Node-RED lui-même et ne modifient pas `~/.node-red`. Un port distinct est nécessaire si une autre instance tourne déjà. Les flows du dépôt sont des modèles ; les chemins SQLite sont renseignés par l'installateur. MQTT est désactivé initialement pour permettre une démonstration hors ligne.
+Suivre ensuite les guides [Arduino](arduino/README.md), [Raspberry](raspberry/README.md), [Médecin](doctor-dashboard/README.md) et [TTN](lorawan/README.md).
 
-## Démonstration
-
-Voir [le scénario de démonstration](docs/demonstration.md). Les profils normaux, hauts et bas sont fournis, ainsi qu'un profil hors plage pour illustrer une limite. Le serveur contient par défaut trois patients fictifs avec un an d'historique généré.
-
-## Auteurs et sources
-
-Projet LoRaPulse — équipe étudiante du Master SYRIUS. Le simulateur **PicoECG-Sim** est un projet tiers utilisé comme équipement de test ; son code et ses données sources ne sont pas redistribués ici. Les profils ECG de ce dépôt sont synthétiques. Les dépendances et projets tiers conservent leurs licences respectives. Aucune licence générale de redistribution de LoRaPulse n'a été choisie à ce stade.
-
-## Vérification hors ligne
+## Tests
 
 ```bash
 python3 tests/verify.py
+node tests/test_configuration.cjs     # Node.js >= 24
+node tests/test_login_guard.cjs
+bash tests/firmware/run.sh            # g++
 ```
 
-Vérifie les schémas SQLite, le générateur de données, la cohérence des fichiers de dépendances, le câblage JSON des flows et le format des profils ECG. Ne remplace pas un essai d'installation ni les tests d'intégration et de sécurité.
+Les tests hors ligne ne remplacent pas un déploiement Node-RED complet ni un essai du matériel avec passerelle.
+
+## Publication
+
+Aucune base de données, clé TTN, mot de passe réel, fichier de credentials, ni historique réel n'est fourni. Les fichiers d'exemple ne contiennent que des valeurs fictives. Ne jamais commiter les fichiers ignorés (notamment `secrets.h`, `.env`, `settings.js`, `flows_cred.json`, `*.db`, `*.lpe`). Le radio est désactivé par défaut dans le firmware du dépôt et MQTT est désactivé dans les flows exportés : l'activation réelle requiert une configuration privée.

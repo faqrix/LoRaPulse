@@ -1,11 +1,9 @@
 # Base serveur SQLite
 
-`schema.sql` crée les tables `patients`, `mesures`, `utilisateurs`, `affectations` et les index. Les timestamps sont exprimés en millisecondes depuis l'époque Unix. `configure=0` désigne un Holter découvert automatiquement. Le schéma est réexécutable pour une base déjà conforme, mais ne migre pas une ancienne structure sans cette colonne.
+Le schéma exporté réunit patients, mesures (BPM, code, RSSI, SNR), utilisateurs, affectations et journal de configuration LoRaWAN. `configure=0` désigne un Holter découvert et non finalisé. Les timestamps sont en millisecondes depuis l'époque Unix. Les identifiants de commande radio sont limités à 16 bits ; le prototype refuse leur dépassement.
 
 ```bash
-python3 database/generate_demo.py --days 365 --output /tmp/lorapulse-demo.db
+python3 database/generate_demo.py --output /tmp/lorapulse-demo.db
 ```
 
-Génère trois patients fictifs avec une mesure toutes les cinq minutes (315 363 lignes sur 365 jours, bornes incluses). Les valeurs sont synthétiques, pas des données cliniques. Le générateur ne crée pas de comptes ; l'installation serveur crée le super-médecin. Attention : le générateur propose de remplacer une base existante. Ne jamais l'exécuter sur une base de production.
-
-La base locale Raspberry dispose d'un schéma indépendant. Aucun fichier de base réelle n'est inclus dans Git.
+Crée une base neuve avec les trois profils fictifs, zéro mesure et zéro compte. Refuse d'écraser un fichier existant. L'installateur serveur ajoute ensuite le compte SuperMedecin. Les mesures de simulation sont injectées uniquement pendant le fonctionnement de Node-RED. Les schémas sont prévus pour une **nouvelle** base, pas pour migrer une ancienne installation. Conserver les données existantes hors Git.

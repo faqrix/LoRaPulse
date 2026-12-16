@@ -1,10 +1,10 @@
 [
   {
-    "id": "d06125bea8b69b46",
+    "id": "ba2dfd33836f4569",
     "type": "tab",
-    "label": "Affichage Local",
+    "label": "LoRaPulse V2 - Surveillance",
     "disabled": false,
-    "info": "",
+    "info": "Surveillance locale en lecture seule. Desactiver le flow V1 avant de deployer.",
     "env": []
   },
   {
@@ -21,16 +21,16 @@
     "showPathInSidebar": false,
     "headerContent": "none",
     "navigationStyle": "none",
-    "titleBarStyle": "default",
+    "titleBarStyle": "hidden",
     "showReconnectNotification": true,
     "notificationDisplayTime": 1,
     "showDisconnectNotification": true,
     "allowInstall": false
   },
   {
-    "id": "7b8fa89add770af5",
+    "id": "3c096b2169fc409a",
     "type": "ui-theme",
-    "name": "Default Theme",
+    "name": "LoRaPulse V2",
     "colors": {
       "surface": "#0b0f0d",
       "primary": "#19c37d",
@@ -47,34 +47,14 @@
     }
   },
   {
-    "id": "81019b3bae725138",
-    "type": "serial-port",
-    "name": "ttyACM0",
-    "serialport": "/dev/ttyACM0",
-    "serialbaud": "115200",
-    "databits": 8,
-    "parity": "none",
-    "stopbits": 1,
-    "waitfor": "",
-    "dtr": "none",
-    "rts": "none",
-    "cts": "none",
-    "dsr": "none",
-    "newline": "\\n",
-    "bin": "false",
-    "out": "char",
-    "addchar": "\\n",
-    "responsetimeout": 10000
-  },
-  {
-    "id": "a01a734209a9486d",
+    "id": "de5bf45d019e44c5",
     "type": "ui-page",
-    "name": "LoRaPulse",
+    "name": "Surveillance",
     "ui": "f1359fb310f6cc31",
-    "path": "/page1",
+    "path": "/surveillance",
     "icon": "home",
     "layout": "grid",
-    "theme": "7b8fa89add770af5",
+    "theme": "3c096b2169fc409a",
     "breakpoints": [
       {
         "name": "Default",
@@ -103,10 +83,10 @@
     "disabled": false
   },
   {
-    "id": "b6368050ae4118fd",
+    "id": "593ec4d0f2eb4ba8",
     "type": "ui-group",
-    "name": "Holter",
-    "page": "a01a734209a9486d",
+    "name": "Surveillance",
+    "page": "de5bf45d019e44c5",
     "width": "12",
     "height": 1,
     "order": 1,
@@ -117,229 +97,215 @@
     "groupType": "default"
   },
   {
-    "id": "7027da6459c89aef",
+    "id": "befe76e449ba4b37",
+    "type": "serial-port",
+    "name": "Arduino Leonardo",
+    "serialport": "__LORAPULSE_SERIAL_PORT__",
+    "serialbaud": "115200",
+    "databits": 8,
+    "parity": "none",
+    "stopbits": 1,
+    "waitfor": "",
+    "dtr": "none",
+    "rts": "none",
+    "cts": "none",
+    "dsr": "none",
+    "newline": "\\n",
+    "bin": "false",
+    "out": "char",
+    "addchar": "",
+    "responsetimeout": 10000
+  },
+  {
+    "id": "5d902fc894e04bb6",
+    "type": "ui-page",
+    "name": "Historique",
+    "ui": "f1359fb310f6cc31",
+    "path": "/historique-v2",
+    "icon": "history",
+    "layout": "grid",
+    "theme": "3c096b2169fc409a",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 2,
+    "className": "",
+    "visible": true,
+    "disabled": false
+  },
+  {
+    "id": "d720b962d84f47df",
+    "type": "ui-group",
+    "name": "Historique ECG",
+    "page": "5d902fc894e04bb6",
+    "width": "12",
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "551afb4e47974d60",
     "type": "sqlitedb",
     "db": "__LORAPULSE_DB_PATH__",
-    "mode": "RW"
+    "mode": "RWC"
   },
   {
-    "id": "0dda439b7b21c8db",
-    "type": "serial in",
-    "z": "d06125bea8b69b46",
-    "name": "ttyACM0",
-    "serial": "81019b3bae725138",
-    "x": 300,
-    "y": 320,
-    "wires": [
-      [
-        "edeca1f53deacae6"
-      ]
-    ]
-  },
-  {
-    "id": "edeca1f53deacae6",
-    "type": "function",
-    "z": "d06125bea8b69b46",
-    "name": "Parser ECG",
-    "func": "let texte = String(msg.payload).trim();\n\nlet match = texte.match(/^(\\d+),([0-2])$/);\n\nif (!match) {\n    return null;\n}\n\nmsg.payload = {\n    bpm: Number(match[1]) / 10,\n    alerte: Number(match[2]),\n    timestamp: Date.now()\n};\n\nreturn msg;",
-    "outputs": 1,
-    "timeout": 0,
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 550,
-    "y": 260,
-    "wires": [
-      [
-        "5f3b64e827d1d26d",
-        "5eed77946e1c35ce"
-      ]
-    ]
-  },
-  {
-    "id": "5f3b64e827d1d26d",
+    "id": "7c0eed2fcfb64938",
     "type": "ui-template",
-    "z": "d06125bea8b69b46",
-    "group": "b6368050ae4118fd",
+    "z": "ba2dfd33836f4569",
+    "group": "593ec4d0f2eb4ba8",
     "page": "",
     "ui": "",
-    "name": "Affichage Holter",
+    "name": "Surveillance ECG V2",
     "order": 1,
-    "width": "6",
-    "height": "11",
+    "width": "12",
+    "height": "0",
     "head": "",
-    "format": "<template>\n  <div class=\"holter-card\" :class=\"levelClass\">\n\n    <div class=\"hc-title\">Holter ECG</div>\n\n    <!-- COEUR ET BPM -->\n    <div class=\"hc-heart-wrap\">\n\n      <div\n        :key=\"beatCount\"\n        class=\"hc-heart\"\n        :class=\"{ pulse: signalActif }\"\n      >\n\n        <svg\n          class=\"hc-heart-svg\"\n          viewBox=\"0 0 320 300\"\n          xmlns=\"http://www.w3.org/2000/svg\"\n        >\n\n          <defs>\n\n            <linearGradient\n              id=\"holterHeartGradient\"\n              x1=\"0%\"\n              y1=\"0%\"\n              x2=\"100%\"\n              y2=\"100%\"\n            >\n              <stop\n                offset=\"0%\"\n                stop-color=\"var(--heart-light)\"\n              />\n\n              <stop\n                offset=\"100%\"\n                stop-color=\"var(--heart-dark)\"\n              />\n            </linearGradient>\n\n          </defs>\n\n          <!-- Forme principale du coeur -->\n\n          <path\n            d=\"\n              M160 278\n              C135 254 18 178 18 91\n              C18 10 110 -8 160 60\n              C210 -8 302 10 302 91\n              C302 178 185 254 160 278\n              Z\n            \"\n            fill=\"url(#holterHeartGradient)\"\n            stroke=\"var(--heart-color)\"\n            stroke-width=\"2.5\"\n          />\n\n          <!-- Ligne ECG décorative -->\n\n          <path\n            d=\"\n              M65 192\n              H112\n              L126 178\n              L140 206\n              L157 165\n              L174 192\n              H255\n            \"\n            fill=\"none\"\n            stroke=\"white\"\n            stroke-width=\"3\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            opacity=\"0.35\"\n          />\n\n        </svg>\n\n        <!-- BPM AU CENTRE -->\n\n        <div class=\"hc-heart-content\">\n\n          <div class=\"hc-bpm\">\n            {{ bpmDisplay }}\n          </div>\n\n          <div class=\"hc-unit\">\n            BPM\n          </div>\n\n        </div>\n\n      </div>\n\n    </div>\n\n    <!-- ETAT -->\n\n    <div class=\"hc-state\">\n      <span class=\"hc-status-dot\"></span>\n      {{ stateText }}\n    </div>\n\n    <!-- DERNIERE MESURE -->\n\n    <div class=\"hc-last\">\n      Dernière mesure : {{ lastTime }}\n    </div>\n\n  </div>\n</template>\n\n\n<script>\nexport default {\n\n  data() {\n    return {\n      bpm: 0,\n      alerte: 0,\n\n      lastTime: \"--:--:--\",\n\n      signalActif: false,\n\n      beatCount: 0,\n\n      signalTimer: null\n    };\n  },\n\n  computed: {\n\n    bpmDisplay() {\n\n      if (!this.signalActif) {\n        return \"--\";\n      }\n\n      return Number(this.bpm).toFixed(0);\n    },\n\n    stateText() {\n\n      if (!this.signalActif) {\n        return \"Signal perdu\";\n      }\n\n      if (this.alerte === 1) {\n        return \"Alerte haute\";\n      }\n\n      if (this.alerte === 2) {\n        return \"Alerte basse\";\n      }\n\n      return \"État normal\";\n    },\n\n    levelClass() {\n\n      if (!this.signalActif) {\n        return \"offline\";\n      }\n\n      if (this.alerte === 1) {\n        return \"high\";\n      }\n\n      if (this.alerte === 2) {\n        return \"low\";\n      }\n\n      return \"normal\";\n    }\n\n  },\n\n  watch: {\n\n    msg: {\n\n      immediate: true,\n      deep: true,\n\n      handler(msg) {\n\n        if (!msg || !msg.payload) {\n          return;\n        }\n\n        const p = msg.payload;\n\n        const bpm = Number(p.bpm);\n        const alerte = Number(p.alerte);\n\n        if (!Number.isFinite(bpm) || bpm <= 0) {\n          return;\n        }\n\n        this.bpm = bpm;\n\n        this.alerte =\n          [0, 1, 2].includes(alerte) ? alerte : 0;\n\n        this.signalActif = true;\n\n        this.lastTime = new Date(\n          p.timestamp || Date.now()\n        ).toLocaleTimeString(\"fr-FR\");\n\n        // Nouveau battement :\n        // redémarrage de l'animation SVG\n\n        this.beatCount++;\n\n        // Surveillance de la connexion Arduino\n\n        clearTimeout(this.signalTimer);\n\n        this.signalTimer = setTimeout(() => {\n\n          this.signalActif = false;\n\n        }, 5000);\n\n      }\n\n    }\n\n  },\n\n  beforeUnmount() {\n\n    clearTimeout(this.signalTimer);\n\n  }\n\n};\n</script>\n\n\n<style>\n\n/* ===================================================\n   CARTE PRINCIPALE\n   =================================================== */\n\n.holter-card {\n\n  --heart-color: #19C37D;\n  --heart-light: #27DF94;\n  --heart-dark: #087044;\n  --heart-glow: rgba(25, 195, 125, 0.30);\n\n  box-sizing: border-box;\n\n  width: 100%;\n  height: 100%;\n\n  min-height: 520px;\n\n  display: flex;\n  flex-direction: column;\n\n  align-items: center;\n  justify-content: center;\n\n  gap: 20px;\n\n  padding: 28px 20px;\n\n  border-radius: 26px;\n\n  background:\n    radial-gradient(\n      ellipse at top,\n      rgba(27, 43, 34, 0.55),\n      rgba(8, 12, 10, 0.96)\n    );\n\n  border: 1px solid var(--heart-glow);\n\n  color: #e8fff1;\n\n  box-shadow:\n    inset 0 1px 0 rgba(255,255,255,0.03),\n    0 20px 40px rgba(0,0,0,0.35);\n\n  transition:\n    border-color 0.3s,\n    box-shadow 0.3s;\n}\n\n\n/* ===================================================\n   COULEURS DES ALERTES\n   =================================================== */\n\n.holter-card.high {\n\n  --heart-color: #FF5252;\n  --heart-light: #FF7777;\n  --heart-dark: #9E1717;\n  --heart-glow: rgba(255, 82, 82, 0.35);\n\n}\n\n.holter-card.low {\n\n  --heart-color: #FFB74D;\n  --heart-light: #FFD080;\n  --heart-dark: #A85A10;\n  --heart-glow: rgba(255, 183, 77, 0.35);\n\n}\n\n.holter-card.offline {\n\n  --heart-color: #64748B;\n  --heart-light: #64748B;\n  --heart-dark: #263340;\n  --heart-glow: rgba(100, 116, 139, 0.20);\n\n}\n\n\n/* ===================================================\n   TITRE\n   =================================================== */\n\n.hc-title {\n\n  font-size: 40px;\n\n  font-weight: 900;\n\n  letter-spacing: 0.5px;\n\n  color: #caffde;\n\n}\n\n\n/* ===================================================\n   CONTENEUR DU COEUR\n   =================================================== */\n\n.hc-heart-wrap {\n\n  width: 100%;\n\n  display: flex;\n\n  justify-content: center;\n\n  align-items: center;\n\n  padding: 18px 0;\n\n}\n\n.hc-heart {\n\n  position: relative;\n\n  width: min(80%, 350px);\n\n  aspect-ratio: 320 / 300;\n\n  transform-origin: center center;\n\n}\n\n.hc-heart-svg {\n\n  width: 100%;\n\n  height: 100%;\n\n  display: block;\n\n  overflow: visible;\n\n  filter:\n    drop-shadow(\n      0 0 18px var(--heart-glow)\n    )\n    drop-shadow(\n      0 8px 18px rgba(0,0,0,0.35)\n    );\n\n}\n\n\n/* ===================================================\n   BPM AU CENTRE DU COEUR\n   =================================================== */\n\n.hc-heart-content {\n\n  position: absolute;\n\n  top: 43%;\n\n  left: 50%;\n\n  transform: translate(-50%, -50%);\n\n  display: flex;\n\n  flex-direction: column;\n\n  align-items: center;\n\n  justify-content: center;\n\n  width: 100%;\n\n}\n\n.hc-bpm {\n\n  font-size: clamp(56px, 6vw, 100px);\n\n  font-weight: 900;\n\n  line-height: 1;\n\n  color: #ffffff;\n\n  letter-spacing: -3px;\n\n  font-variant-numeric: tabular-nums;\n\n  text-shadow:\n    0 3px 12px rgba(0,0,0,0.25);\n\n}\n\n.hc-unit {\n\n  margin-top: 6px;\n\n  font-size: 23px;\n\n  font-weight: 700;\n\n  letter-spacing: 4px;\n\n  color: rgba(255,255,255,0.85);\n\n}\n\n\n/* ===================================================\n   ANIMATION DU BATTEMENT\n   =================================================== */\n\n.hc-heart.pulse {\n\n  animation:\n    holter-heartbeat 0.40s ease-out;\n\n}\n\n@keyframes holter-heartbeat {\n\n  0% {\n    transform: scale(1);\n  }\n\n  20% {\n    transform: scale(1.09);\n  }\n\n  40% {\n    transform: scale(1);\n  }\n\n  60% {\n    transform: scale(1.045);\n  }\n\n  100% {\n    transform: scale(1);\n  }\n\n}\n\n\n/* ===================================================\n   ETAT DU PATIENT\n   =================================================== */\n\n.hc-state {\n\n  display: flex;\n\n  align-items: center;\n\n  justify-content: center;\n\n  gap: 12px;\n\n  font-size: 32px;\n\n  font-weight: 800;\n\n  color: var(--heart-color);\n\n}\n\n.hc-status-dot {\n\n  width: 11px;\n\n  height: 11px;\n\n  border-radius: 50%;\n\n  background: var(--heart-color);\n\n  box-shadow:\n    0 0 12px var(--heart-glow);\n\n}\n\n\n/* ===================================================\n   DERNIERE MESURE\n   =================================================== */\n\n.hc-last {\n\n  margin-top: 8px;\n\n  font-size: 18px;\n\n  color: #8ea899;\n\n  text-align: center;\n\n}\n\n\n/* ===================================================\n   ADAPTATION AUX PETITS ECRANS\n   =================================================== */\n\n@media (max-width: 900px) {\n\n  .holter-card {\n\n    min-height: 400px;\n\n    gap: 14px;\n\n    padding: 20px 14px;\n\n  }\n\n  .hc-title {\n\n    font-size: 28px;\n\n  }\n\n  .hc-heart {\n\n    width: min(85%, 280px);\n\n  }\n\n  .hc-state {\n\n    font-size: 24px;\n\n  }\n\n  .hc-unit {\n\n    font-size: 18px;\n\n  }\n\n  .hc-last {\n\n    font-size: 14px;\n\n  }\n\n}\n\n</style>",
-    "storeOutMessages": true,
-    "passthru": true,
-    "resendOnRefresh": true,
+    "format": "<template>\n  <div class=\"lp2\">\n    <div class=\"lp2-head\">\n      <div><h1>LoRaPulse</h1><p>Holter ECG · Surveillance locale</p></div>\n      <a href=\"/dashboard/historique-v2\" class=\"lp2-link\" style=\"text-decoration:none;color:#a4f5c5\">Historique →</a>\n      <span class=\"lp2-link\" :class=\"{ok:connected}\"><i></i>{{ connected ? 'Arduino connecté' : 'En attente du Holter' }}</span>\n    </div>\n    <div class=\"lp2-grid\">\n      <section class=\"lp2-card lp2-bpm\" :class=\"stateClass\">\n        <h2>Fréquence cardiaque</h2>\n        <div class=\"lp2-heart\" :key=\"pulseKey\">\n          <span class=\"lp2-heart-symbol\">♥</span>\n          <div class=\"lp2-heart-text\"><strong>{{ displayBpm }}</strong><small>BPM</small></div>\n        </div>\n        <div class=\"lp2-state\">{{ stateText }}</div>\n        <div class=\"lp2-sub\">Intervalle RR : <strong>{{ displayRR }}</strong></div>\n        <div class=\"lp2-sub\">Dernière mesure : {{ lastTime }}</div>\n      </section>\n      <section class=\"lp2-card lp2-ecg\">\n        <div class=\"lp2-label\"><div><h2>ECG en direct</h2><p>Signal brut ADC · 360 Hz</p></div><span>10 s</span></div>\n        <div class=\"lp2-canvas\"><canvas ref=\"ecg\" role=\"img\" aria-label=\"Tracé ECG brut sur dix secondes\"></canvas></div>\n        <div class=\"lp2-axis\"><span>-10 s</span><span>-5 s</span><span>Maintenant</span></div>\n        <p v-if=\"!hasECG\" class=\"lp2-muted\">En attente du signal ECG…</p>\n        <p v-else-if=\"!ecgOnline\" class=\"lp2-muted\">Signal ECG interrompu</p>\n      </section>\n    </div>\n    <div class=\"lp2-bottom\">\n      <section class=\"lp2-card\">\n        <h2>Liaison LoRaWAN</h2>\n        <p class=\"lp2-radio\">{{ radioState }}</p>\n        <div class=\"lp2-metrics\">\n          <div><span>RSSI RX</span><strong>{{ rssi }}</strong></div>\n          <div><span>SNR RX</span><strong>{{ snr }}</strong></div>\n        </div>\n        <p class=\"lp2-muted\">Mesures de la dernière réception radio, si disponibles.</p>\n      </section>\n      <section class=\"lp2-card\">\n        <h2>Acquisition USB</h2>\n        <div class=\"lp2-metrics\">\n          <div><span>Blocs perdus</span><strong>{{ stats('lostBlocks') }}</strong></div>\n          <div><span>Battements perdus</span><strong>{{ stats('lostBeats') }}</strong></div>\n          <div><span>Battements USB écrasés</span><strong>{{ stats('droppedBeats') }}</strong></div>\n        </div>\n        <p class=\"lp2-muted\">Compteurs cumulés depuis le démarrage de l’Arduino.</p>\n      </section>\n    </div>\n  </div>\n</template>\n<script>\nexport default {\n  data() {\n    return { status:null, beat:null, now:Date.now(), pulseKey:0, hasECG:false,\n      lastECG:0, runtime:null };\n  },\n  computed: {\n    connected(){ return this.status && this.now-this.status.timestamp<3500; },\n    ecgOnline(){ return this.hasECG && this.now-this.lastECG<1500; },\n    validBpm(){ return this.connected && this.status.bpm!=null && ![4,5].includes(this.status.alerte); },\n    displayBpm(){ return this.validBpm ? Math.round(this.status.bpm) : '—'; },\n    displayRR(){ return this.validBpm && this.beat && this.now-this.beat.timestamp<8500 ? this.beat.rr+' ms' : '—'; },\n    stateText(){ if(!this.connected) return 'En attente de données'; if(!this.validBpm && this.status.alerte===0) return 'Mesure indisponible'; return ['Aucune anomalie détectée','Alerte haute','Alerte basse','Rythme irrégulier détecté','Absence de pic détecté','Signal non exploitable'][this.status.alerte] || 'État inconnu'; },\n    stateClass(){ return !this.connected || !this.validBpm ? (this.connected && this.status.alerte===4?'high':'unknown') : ['normal','high','low','irreg'][this.status.alerte] || 'unknown'; },\n    lastTime(){return this.connected ? new Date(this.status.timestamp).toLocaleTimeString('fr-FR') : '—';},\n    radioState(){return this.connected ? (['Désactivée','Initialisation','Connexion en cours','Prête','Transmission / réception','Attente de reconnexion'][this.status.radioState] || 'Inconnue') : 'Indisponible';},\n    rssi(){return this.connected && this.status.rssi!=null ? this.status.rssi+' dBm' : '—';},\n    snr(){return this.connected && this.status.snr!=null ? this.status.snr+' dB' : '—';}\n  },\n  methods: {\n    stats(k){return this.connected ? this.status[k] : '—';},\n    ingest(m){\n      if(!m || !m.payload || !this.runtime) return;\n      const p=m.payload;\n      if(m.topic==='status'){\n        if(this.status && p.sample+360<this.status.sample) { this.resetGraph();this.beat=null; }\n        this.status=p; return;\n      }\n      if(m.topic==='beat'){\n        this.beat=p;\n        if(![4,5].includes(p.alerte)) this.pulseKey++;\n        return;\n      }\n      if(m.topic!=='ecg' || !Array.isArray(p.samples))return;\n      const r=this.runtime; const f=p.first;\n      if(r.next!==null && (f<r.next || f-r.next>=3600))this.resetGraph();\n      if(r.next!==null && f>r.next){\n        for(let i=r.next;i<f;i++)this.pushPoint(NaN);\n      }\n      for(const v of p.samples)this.pushPoint(v);\n      r.next=f+p.samples.length;this.hasECG=true;this.lastECG=p.timestamp;\n      this.draw();\n    },\n    resetGraph(){const r=this.runtime;if(!r)return;r.values.fill(NaN);r.pos=0;r.count=0;r.next=null;this.hasECG=false;},\n    pushPoint(v){const r=this.runtime;r.values[r.pos]=v;r.pos=(r.pos+1)%3600;r.count=Math.min(r.count+1,3600);},\n    draw(){\n      const canvas=this.$refs.ecg,r=this.runtime;if(!canvas || !r)return;\n      const box=canvas.getBoundingClientRect();if(!box.width||!box.height)return;\n      const d=Math.min(window.devicePixelRatio||1,2),w=box.width,h=box.height;\n      const pw=Math.round(w*d),ph=Math.round(h*d);\n      if(canvas.width!==pw || canvas.height!==ph){canvas.width=pw;canvas.height=ph;}\n      const ctx=canvas.getContext('2d');if(!ctx)return;\n      ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);\n      const left=40,right=w-12,top=12,bottom=h-18,gw=right-left,gh=bottom-top;\n      if(gw<10||gh<10)return;\n      // Échelle ADC fixe, sans extrapolation ni liaison au travers des trous.\n      ctx.strokeStyle='#254033';ctx.lineWidth=1;ctx.beginPath();\n      for(let i=0;i<=10;i++){let x=left+gw*i/10;ctx.moveTo(x,top);ctx.lineTo(x,bottom);}\n      ctx.fillStyle='#8da99a';ctx.font='11px sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';\n      for(const v of [0,256,512,768,1023]){let y=bottom-gh*v/1023;ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.fillText(String(v),left-6,y);}\n      ctx.stroke();ctx.strokeStyle='#45e8a1';ctx.lineWidth=1.6;ctx.beginPath();let active=false;\n      for(let i=0;i<3600;i++){\n        const v=r.values[(r.pos+i)%3600];\n        if(!Number.isFinite(v)){active=false;continue;}\n        const x=left+gw*i/3599,y=bottom-gh*v/1023;\n        if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true;\n      }\n      ctx.stroke();\n    }\n  },\n  watch: {msg:{handler(m){this.ingest(m);}}},\n  mounted(){\n    this.runtime={values:new Float32Array(3600).fill(NaN),pos:0,count:0,next:null,timer:null,resize:null};\n    this.runtime.timer=setInterval(()=>{this.now=Date.now();},500);\n    this.runtime.resize=new ResizeObserver(()=>this.draw());this.runtime.resize.observe(this.$refs.ecg);\n    this.ingest(this.msg);this.draw();\n  },\n  beforeUnmount(){if(this.runtime){clearInterval(this.runtime.timer);this.runtime.resize.disconnect();this.runtime=null;}}\n}\n</script>\n<style>\n.lp2{--mint:#69d99e;--muted:#91a99a;color:#ecfff3;padding:10px;font-family:inherit}\n.lp2 h1,.lp2 h2,.lp2 p{margin:0}.lp2 h1{font-size:30px;font-weight:850;color:var(--mint);letter-spacing:.5px}\n.lp2 h2{color:#d9f6e5;font-size:17px;font-weight:700}.lp2 p{color:var(--muted);font-size:13px;margin-top:5px}\n.lp2-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:14px;flex-wrap:wrap}\n.lp2-link{display:flex;gap:8px;align-items:center;padding:8px 12px;border:1px solid #293d32;border-radius:20px;color:#b1bdb5;font-size:13px}\n.lp2-link i{width:9px;height:9px;border-radius:50%;background:#a6aba6}.lp2-link.ok{color:#8ce5b2}.lp2-link.ok i{background:#45d993}\n.lp2-grid{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2.4fr);gap:12px}\n.lp2-bottom{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;margin-top:12px}\n.lp2-card{min-width:0;background:#101b15;border:1px solid #263d30;border-radius:15px;padding:18px}\n.lp2-bpm{text-align:center;--pulse:#21ac73;display:flex;flex-direction:column;justify-content:center;align-items:center}\n.lp2-bpm.high{--pulse:#d55257}.lp2-bpm.low{--pulse:#d7a348}.lp2-bpm.irreg{--pulse:#ac83da}.lp2-bpm.unknown{--pulse:#65746b}\n.lp2-heart{position:relative;width:180px;height:170px;display:grid;place-items:center;animation:lp2Beat .42s ease-out}\n.lp2-heart-symbol{font-size:200px;line-height:1;color:var(--pulse);text-shadow:0 0 24px color-mix(in srgb,var(--pulse),transparent 75%);position:absolute;top:-16px}\n.lp2-heart-text{position:relative;display:flex;flex-direction:column;align-items:center;padding-bottom:20px;color:white}\n.lp2-heart-text strong{font-size:48px;line-height:1;font-variant-numeric:tabular-nums}.lp2-heart-text small{font-size:14px;letter-spacing:1px;font-weight:700}\n.lp2-state{font-size:18px;font-weight:700;color:var(--pulse);margin:8px 0}.lp2-sub{font-size:13px;color:var(--muted);padding:3px}\n.lp2-label{display:flex;justify-content:space-between;align-items:center;gap:8px}.lp2-label span{color:var(--mint);font-size:13px}\n.lp2-canvas{height:260px;background:#07110c;border:1px solid #243b2c;border-radius:10px;margin-top:13px;overflow:hidden}\n.lp2-canvas canvas{width:100%;height:100%;display:block}.lp2-axis{display:flex;justify-content:space-between;margin:5px 12px 0 40px;color:var(--muted);font-size:11px}\n.lp2-metrics{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.lp2-metrics>div{flex:1;min-width:95px;display:flex;flex-direction:column;gap:6px;border-radius:9px;background:#17251c;padding:11px}\n.lp2-metrics span{font-size:12px;color:var(--muted)}.lp2-metrics strong{font-size:22px;color:var(--mint);font-variant-numeric:tabular-nums}\n.lp2-muted{font-size:12px!important}.lp2-radio{font-weight:600}\n@keyframes lp2Beat{0%,100%{transform:scale(1)}30%{transform:scale(1.09)}}\n@media(max-width:850px){.lp2-grid,.lp2-bottom{grid-template-columns:1fr}.lp2-canvas{height:230px}}\n@media(prefers-reduced-motion:reduce){.lp2-heart{animation:none}}\n</style>\n",
+    "storeOutMessages": false,
+    "passthru": false,
+    "resendOnRefresh": false,
     "templateScope": "local",
     "className": "",
-    "x": 820,
-    "y": 260,
+    "x": 940,
+    "y": 180,
     "wires": [
       []
     ]
   },
   {
-    "id": "5eed77946e1c35ce",
+    "id": "6c4944fb978a42b1",
     "type": "function",
-    "z": "d06125bea8b69b46",
-    "name": "Moyenne 1 minute",
-    "func": "let bpm = Number(msg.payload.bpm);\nlet alerte = Number(msg.payload.alerte);\n\nif (!Number.isFinite(bpm) || bpm <= 0) {\n    return null;\n}\n\nlet maintenant = Date.now();\n\nlet stats = context.get(\"stats\") || {\n    somme: 0,\n    nombre: 0,\n    alerteMax: 0,\n    debut: maintenant\n};\n\n// Accumulation des mesures\nstats.somme += bpm;\nstats.nombre++;\n\n// Priorité des alertes\n// Haute > Basse > Normale\nif (alerte === 1) {\n    stats.alerteMax = 1;\n}\nelse if (\n    alerte === 2 &&\n    stats.alerteMax === 0\n) {\n    stats.alerteMax = 2;\n}\n\n// Attendre une minute\nif (maintenant - stats.debut < 60000) {\n    context.set(\"stats\", stats);\n    return null;\n}\n\n// Calcul de la moyenne\nlet moyenne = Math.round(\n    (stats.somme / stats.nombre) * 10\n) / 10;\n\n// Données de la mesure\nmsg.payload = {\n    timestamp: maintenant,\n    bpm: moyenne,\n    alerte: stats.alerteMax\n};\n\n// Paramètres SQLite\nmsg.params = {\n    $timestamp: msg.payload.timestamp,\n    $bpm: msg.payload.bpm,\n    $alerte: msg.payload.alerte\n};\n\n// Réinitialisation\ncontext.set(\"stats\", {\n    somme: 0,\n    nombre: 0,\n    alerteMax: 0,\n    debut: maintenant\n});\n\nreturn msg;",
-    "outputs": 1,
+    "z": "ba2dfd33836f4569",
+    "name": "Parser ECG V2",
+    "func": "// Function Node-RED : 3 sorties. Serial in : ligne UTF-8, separateur LF.\n// 1 = battements, 2 = blocs ECG, 3 = etat / configuration / acquittements.\n// Ne pas raccorder directement aux anciennes fonctions qui ne gerent que 0/1/2.\nconst fields = String(msg.payload).trim().split(\",\");\nconst type = fields.shift();\nif (!fields.every(x => /^-?\\d+$/.test(x))) return null;\nconst a = fields.map(Number);\nif (!a.every(Number.isSafeInteger)) return null;\nconst alertOK = v => v >= 0 && v <= 5;\nconst bitsOK = v => v >= 0 && v <= 31;\nconst stamp = Date.now();\nswitch (type) {\n    case \"E\": {\n        if (a.length !== 37 || a[0] < 0 ||\n            a.slice(1).some(v => v < 0 || v > 1023)) return null;\n        return [null, { ...msg, topic: \"ecg\", payload: {\n            timestamp: stamp, first: a[0], fs: 360, samples: a.slice(1)\n        }}, null];\n    }\n    case \"B\": {\n        if (a.length !== 5 || a[0] < 0 || a[1] < 0 ||\n            a[2] <= 0 || !alertOK(a[3]) || !bitsOK(a[4])) return null;\n        return [{ ...msg, topic: \"beat\", payload: {\n            timestamp: stamp, sample: a[0], bpm: a[1] / 10,\n            rr: Math.round(a[2] * 1000 / 360), alerte: a[3], flags: a[4]\n        }}, null, null];\n    }\n    case \"S\": {\n        if (a.length !== 13 || !alertOK(a[2]) || !bitsOK(a[3])) return null;\n        return [null, null, { ...msg, topic: \"status\", payload: {\n            timestamp: stamp, sample: a[0], bpm: a[1] === 0 ? null : a[1] / 10,\n            alerte: a[2], flags: a[3], lostBlocks: a[4], lostBeats: a[5],\n            droppedBeats: a[6], radioState: a[7], radioSent: a[8], radioErrors: a[9],\n            rssi: a[10] === 32767 ? null : a[10],\n            snr: a[11] === 32767 ? null : a[11],\n            radioRxSample: a[12] === 0 ? null : a[12]\n        }}];\n    }\n    case \"C\":\n        if (a.length !== 8 || a[0] !== 2) return null;\n        return [null, null, { ...msg, topic: \"config\", payload: {\n            version: a[0], low: a[1], high: a[2], confirm: a[3],\n            period: a[4], options: a[5], radioEnabled: !!a[6], streamECG: !!a[7]\n        }}];\n    case \"A\":\n        if (a.length !== 2) return null;\n        return [null, null, { ...msg, topic: \"ack\", payload: { id: a[0], result: a[1] }}];\n    default: return null;\n}\n",
+    "outputs": 3,
     "timeout": 0,
     "noerr": 0,
     "initialize": "",
     "finalize": "",
     "libs": [],
-    "x": 810,
-    "y": 340,
+    "x": 580,
+    "y": 180,
     "wires": [
       [
-        "165eaccf80f21e53"
+        "7c0eed2fcfb64938"
+      ],
+      [
+        "7c0eed2fcfb64938",
+        "26e1bc2e452b40e0"
+      ],
+      [
+        "7c0eed2fcfb64938",
+        "6339320cb85342a4"
       ]
     ]
   },
   {
-    "id": "fc483d19c65c0bcd",
-    "type": "function",
-    "z": "d06125bea8b69b46",
-    "name": "Préparation chart",
-    "func": "let historique = msg.payload || [];\n\nmsg.topic = \"BPM\";\n\nmsg.payload = historique.map(m => ({\n    x: Number(m.timestamp),\n    y: Number(m.bpm)\n}));\n\nmsg.action = \"replace\";\n\nreturn msg;",
-    "outputs": 1,
-    "timeout": 0,
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 830,
-    "y": 660,
+    "id": "eb3afff25356454a",
+    "type": "serial in",
+    "z": "ba2dfd33836f4569",
+    "name": "Leonardo 115200",
+    "serial": "befe76e449ba4b37",
+    "x": 300,
+    "y": 180,
     "wires": [
       [
-        "0a3e4b44e6e15735"
+        "6c4944fb978a42b1"
       ]
     ]
   },
   {
-    "id": "0a3e4b44e6e15735",
-    "type": "ui-chart",
-    "z": "d06125bea8b69b46",
-    "group": "b6368050ae4118fd",
-    "name": "Historique 24H",
-    "label": "Historique des 24 dernières heures",
-    "order": 2,
-    "chartType": "line",
-    "category": "topic",
-    "categoryType": "msg",
-    "xAxisLabel": "",
-    "xAxisProperty": "x",
-    "xAxisPropertyType": "property",
-    "xAxisType": "time",
-    "xAxisFormat": "",
-    "xAxisFormatType": "auto",
-    "xmin": "",
-    "xmax": "",
-    "yAxisLabel": "",
-    "yAxisProperty": "y",
-    "yAxisPropertyType": "property",
-    "ymin": "30",
-    "ymax": "180",
-    "bins": 10,
-    "action": "replace",
-    "stackSeries": false,
-    "pointShape": "circle",
-    "pointRadius": 4,
-    "showLegend": false,
-    "removeOlder": "24",
-    "removeOlderUnit": "86400",
-    "removeOlderPoints": "1440",
-    "colors": [
-      "#19c37d",
-      "#ff0000",
-      "#ff7f0e",
-      "#2ca02c",
-      "#a347e1",
-      "#d62728",
-      "#ff9896",
-      "#9467bd",
-      "#c5b0d5"
-    ],
-    "textColor": [
-      "#666666"
-    ],
-    "textColorDefault": true,
-    "gridColor": [
-      "#e5e5e5"
-    ],
-    "gridColorDefault": true,
-    "width": 6,
-    "height": 8,
+    "id": "0b3c0e11f8184c96",
+    "type": "ui-template",
+    "z": "ba2dfd33836f4569",
+    "group": "d720b962d84f47df",
+    "page": "",
+    "ui": "",
+    "name": "Historique ECG V2",
+    "order": 1,
+    "width": "12",
+    "height": "0",
+    "head": "",
+    "format": "<template>\n <div class=\"lp-hist\">\n  <header><div><h1>LoRaPulse</h1><p>Historique ECG</p></div><a href=\"/dashboard/surveillance\">← Surveillance en direct</a></header>\n  <section class=\"hist-card\">\n   <h2>Choisir une période</h2>\n   <div class=\"hist-controls\">\n    <label>Début<input type=\"datetime-local\" step=\"1\" v-model=\"start\"></label>\n    <label>Fin<input type=\"datetime-local\" step=\"1\" v-model=\"end\"></label>\n    <button @click=\"load\" :disabled=\"busy\">Afficher</button>\n   </div>\n   <div class=\"hist-quick\"><button @click=\"latest(10)\">10 dernières s</button><button @click=\"latest(30)\">30 dernières s</button><button @click=\"latest(60)\">60 dernières s</button><button @click=\"shift(-1)\">← Précédent</button><button @click=\"shift(1)\">Suivant →</button></div>\n   <p class=\"hist-sub\">Choisissez une période de 10 à 120 s pour consulter le tracé détaillé. Les flèches permettent de parcourir les enregistrements.</p>\n   <p v-if=\"error\" class=\"hist-error\">{{error}}</p><p v-if=\"busy\">Chargement…</p>\n  </section>\n  <section class=\"hist-card\">\n   <div class=\"hist-title\"><h2>ECG enregistré</h2><span>{{ count }} échantillons</span></div>\n   <p class=\"hist-sub\">ADC brut · 360 Hz · heure de la Raspberry Pi</p>\n   <div class=\"hist-canvas\"><canvas ref=\"graph\" role=\"img\" aria-label=\"Tracé ECG historique\"></canvas></div>\n   <p v-if=\"result\">Période : {{ fmt(result.start) }} — {{ fmt(result.end) }}</p>\n   <p v-if=\"result && !count\">Aucun enregistrement dans cette période.</p>\n   <p v-if=\"result && result.missing.length\" class=\"hist-sub\">Certaines heures ne contiennent pas de fichier ECG.</p>\n   <p v-if=\"result && result.corrupt\" class=\"hist-error\">Données incomplètes détectées; les segments illisibles sont ignorés.</p>\n  </section>\n  <section class=\"hist-card\">\n   <h2>Fréquence cardiaque et alertes enregistrées</h2>\n   <div class=\"hist-stats\"><div><span>Moyenne des points</span><strong>{{ meanBpm }}</strong></div><div><span>Minimum</span><strong>{{ minBpm }}</strong></div><div><span>Maximum</span><strong>{{ maxBpm }}</strong></div></div>\n   <p v-if=\"result && result.dbError\" class=\"hist-error\">Lecture SQLite impossible.</p>\n   <table v-if=\"result && result.bpm.length\"><thead><tr><th>Heure</th><th>BPM</th><th>État</th></tr></thead><tbody><tr v-for=\"row in result.bpm\" :key=\"row.timestamp\"><td>{{fmt(row.timestamp)}}</td><td>{{row.bpm==null?'—':row.bpm.toFixed(1)}}</td><td :class=\"'hist-state-'+row.alerte\">{{states[row.alerte]}}</td></tr></tbody></table>\n   <p v-else class=\"hist-sub\">Aucune mesure BPM dans cette période.</p>\n  </section>\n </div>\n</template>\n<script>\nexport default {\n data(){return {start:'',end:'',result:null,error:'',busy:false,request:'',timer:null,observer:null,states:['Aucune anomalie détectée','Alerte haute','Alerte basse','Rythme irrégulier','Absence de pic','Signal non exploitable']}},\n computed:{\n  count(){if(!this.result)return 0;let n=0;for(const b of this.result.segments)for(let i=0;i<b.samples.length;i++){let t=b.t+i*1000/360;if(t>=this.result.start&&t<=this.result.end)n++}return n},\n  vals(){return (this.result?.bpm||[]).map(r=>r.bpm).filter(v=>Number.isFinite(v)&&v>0)},\n  meanBpm(){return this.vals.length?(this.vals.reduce((a,b)=>a+b,0)/this.vals.length).toFixed(1)+' BPM':'—'},\n  minBpm(){return this.vals.length?Math.min(...this.vals).toFixed(1)+' BPM':'—'},\n  maxBpm(){return this.vals.length?Math.max(...this.vals).toFixed(1)+' BPM':'—'}\n },\n methods:{\n  fmt(t){return new Date(t).toLocaleString('fr-FR')},\n  local(t){const d=new Date(t);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,19)},\n  latest(sec){const end=Date.now()-2000;this.start=this.local(end-sec*1000);this.end=this.local(end);this.load()},\n  shift(dir){const a=new Date(this.start).getTime(),b=new Date(this.end).getTime(),d=b-a;if(!Number.isFinite(d)||d<=0)return;this.start=this.local(a+dir*d);this.end=this.local(b+dir*d);this.load()},\n  load(){\n   const start=new Date(this.start).getTime(),end=new Date(this.end).getTime();\n   if(!Number.isFinite(start)||!Number.isFinite(end)||end-start<10000||end-start>120000||end>Date.now()+1000){this.error=\"Choisir une période passée de 10 à 120 secondes.\";return}\n   this.request=Date.now()+'-'+Math.random().toString(36).slice(2);this.error='';this.busy=true;clearTimeout(this.timer);\n   this.timer=setTimeout(()=>{this.busy=false;this.error=\"Aucune réponse du serveur. Réessayez.\";},15000);\n   this.send({topic:\"history-request\",payload:{start,end,request:this.request}});\n  },\n  draw(){\n   const canvas=this.$refs.graph;if(!canvas)return;const box=canvas.getBoundingClientRect(),w=box.width,h=box.height;if(!w||!h)return;\n   const d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);\n   const c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);const l=42,r=w-12,top=12,bot=h-26;if(r<=l)return;\n   c.strokeStyle='#294536';c.fillStyle='#9aada1';c.font='11px sans-serif';c.textAlign='right';c.beginPath();\n   for(const v of [0,256,512,768,1023]){const y=bot-(bot-top)*v/1023;c.moveTo(l,y);c.lineTo(r,y);c.fillText(v,l-6,y+4)}\n   c.textAlign='center';for(let i=0;i<=6;i++){const x=l+(r-l)*i/6;c.moveTo(x,top);c.lineTo(x,bot);if(this.result)c.fillText(((this.result.end-this.result.start)*i/6000).toFixed(0)+' s',x,bot+16)}c.stroke();\n   if(!this.result)return;const a=this.result.start,b=this.result.end;let prev=null,last=null,active=false;\n   c.strokeStyle='#45e8a1';c.lineWidth=1.3;c.beginPath();\n   for(const part of this.result.segments){\n    if(prev&&(part.first!==prev.first+36||Math.abs(part.t-prev.t-100)>20))active=false;\n    for(let i=0;i<part.samples.length;i++){const t=part.t+i*1000/360;if(t<a||t>b)continue;const x=l+(r-l)*(t-a)/(b-a),y=bot-(bot-top)*part.samples[i]/1023;\n     if(!active||last===null||t<=last||t-last>10)c.moveTo(x,y);else c.lineTo(x,y);active=true;last=t;}\n    prev=part;\n   }c.stroke();\n  }\n },\n watch:{msg:{handler(m){if(!m||m.topic!=='history-result'||m.payload?.request!==this.request)return;clearTimeout(this.timer);this.busy=false;if(m.payload.error){this.error=m.payload.error;return}this.result=m.payload;this.$nextTick(()=>this.draw());}}},\n mounted(){const end=Date.now()-2000;this.start=this.local(end-30000);this.end=this.local(end);this.observer=new ResizeObserver(()=>this.draw());this.observer.observe(this.$refs.graph);this.draw()},\n beforeUnmount(){clearTimeout(this.timer);this.observer?.disconnect()}\n}\n</script>\n<style>\n.lp-hist{color:#e6fff0;padding:10px}.lp-hist header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.lp-hist h1{font-size:30px;color:#69d99e;margin:0;font-weight:850}.lp-hist h2{font-size:18px;margin:0 0 12px}.lp-hist p{margin:8px 0;color:#a6baac;font-size:13px}.lp-hist a,.lp-hist button{background:#1b3a29;color:#a4f5c5;border:1px solid #39664b;border-radius:8px;padding:10px 14px;text-decoration:none;font-weight:650;cursor:pointer}.lp-hist button:disabled{opacity:.5}.hist-card{background:#101b15;border:1px solid #263d30;border-radius:14px;padding:18px;margin:12px 0}.hist-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.hist-controls label{flex:1;min-width:190px;display:flex;flex-direction:column;gap:8px;color:#afc7b6;font-size:13px}.hist-controls input{border:1px solid #3c5746;background:#14251b;color:#effff4;padding:10px;border-radius:8px;color-scheme:dark;min-width:0}.hist-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hist-quick button{background:#16291e}.hist-title{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#83d6a5}.hist-canvas{height:300px;background:#07110c;border:1px solid #254033;border-radius:10px;overflow:hidden}.hist-canvas canvas{width:100%;height:100%;display:block}.hist-stats{display:flex;gap:10px;flex-wrap:wrap}.hist-stats>div{flex:1;min-width:120px;background:#18261d;border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:4px}.hist-stats span{font-size:12px;color:#a4b9aa}.hist-stats strong{font-size:24px;color:#69d99e}.lp-hist table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}.lp-hist td,.lp-hist th{padding:9px;border-bottom:1px solid #2b3d32;text-align:left}.hist-state-1,.hist-state-4,.hist-error{color:#ff8585!important}.hist-state-2{color:#efbd66}.hist-state-3{color:#c7a6ff}.hist-state-5{color:#aaa}.hist-sub{font-size:12px!important}\n</style>\n",
+    "storeOutMessages": false,
+    "passthru": false,
+    "resendOnRefresh": false,
+    "templateScope": "local",
     "className": "",
-    "interpolation": "linear",
-    "x": 860,
-    "y": 740,
+    "x": 300,
+    "y": 760,
+    "wires": [
+      [
+        "7f300101ca614267"
+      ]
+    ]
+  },
+  {
+    "id": "c94248321e0c4252",
+    "type": "file",
+    "z": "ba2dfd33836f4569",
+    "name": "Fichiers ECG binaires",
+    "filename": "filename",
+    "filenameType": "msg",
+    "appendNewline": false,
+    "createDir": true,
+    "overwriteFile": "false",
+    "encoding": "none",
+    "x": 950,
+    "y": 420,
     "wires": [
       []
     ]
   },
   {
-    "id": "165eaccf80f21e53",
-    "type": "sqlite",
-    "z": "d06125bea8b69b46",
-    "mydb": "7027da6459c89aef",
-    "sqlquery": "prepared",
-    "sql": "INSERT OR REPLACE INTO mesures\n(timestamp, bpm, alerte)\nVALUES ($timestamp, $bpm, $alerte);",
-    "name": "SQLite - Écriture",
-    "x": 820,
+    "id": "26e1bc2e452b40e0",
+    "type": "function",
+    "z": "ba2dfd33836f4569",
+    "name": "Archive ECG V2",
+    "func": "if(msg.topic===\"archive-flush\"){\n const pending=context.get(\"pending\");if(!pending||!pending.blocks.length)return null;\n context.set(\"pending\",{filename:pending.filename,blocks:[]});\n return {filename:pending.filename,payload:Buffer.concat(pending.blocks)};\n}\nif(msg.topic!==\"ecg\") return null;\nconst p=msg.payload;\nif(!p || !Number.isSafeInteger(p.first) || p.first<0 || p.first>4294967295 ||\n !Array.isArray(p.samples) || p.samples.length!==36 || !p.samples.every(v=>Number.isInteger(v)&&v>=0&&v<=1023))return null;\n// 88 bytes : magic LPE2, float64 epoch ms, uint32 indice, 36 uint16 ADC LE.\nconst t=p.timestamp-100;\nif(!Number.isFinite(t))return null;\nlet prev=context.get(\"prev\");\nlet start=t;\n// Corrige le jitter du transport sur les blocs contigus, sans inventer des echantillons.\nif(prev && p.first===prev.first+36 && Math.abs(t-prev.start-100)<500)start=prev.start+100;\ncontext.set(\"prev\",{first:p.first,start});\nconst hour=new Date(start).toISOString().slice(0,13).replace(\"T\",\"-\");\nconst file=\"__LORAPULSE_ECG_DIR__/\"+hour+\".lpe\";\nconst b=Buffer.alloc(88); b.write(\"LPE2\",0,\"ascii\");b.writeDoubleLE(start,4);b.writeUInt32LE(p.first,12);\nfor(let i=0;i<36;i++)b.writeUInt16LE(p.samples[i],16+i*2);\nlet pending=context.get(\"pending\")||{filename:file,blocks:[]};\n// Ecrit un lot de dix blocs ou a chaque changement d'heure.\nlet send=null;\nif(pending.filename!==file && pending.blocks.length){\n send={filename:pending.filename,payload:Buffer.concat(pending.blocks)};\n pending={filename:file,blocks:[]};\n}\npending.blocks.push(b);\nif(pending.blocks.length>=10){\n const next={filename:pending.filename,payload:Buffer.concat(pending.blocks)};\n pending={filename:file,blocks:[]};\n if(send)node.send(next); else send=next;\n}\ncontext.set(\"pending\",pending);return send;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 680,
     "y": 420,
     "wires": [
       [
-        "08f9467aba8fdee7"
+        "c94248321e0c4252"
       ]
     ]
   },
   {
-    "id": "08f9467aba8fdee7",
-    "type": "function",
-    "z": "d06125bea8b69b46",
-    "name": "Requête historique 24h",
-    "func": "let limite = Date.now() - 86400000;\n\nmsg.params = {\n    $limite: limite\n};\n\nreturn msg;",
-    "outputs": 1,
-    "timeout": 0,
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 850,
-    "y": 480,
-    "wires": [
-      [
-        "69cb91fd73ab3aca"
-      ]
-    ]
-  },
-  {
-    "id": "69cb91fd73ab3aca",
-    "type": "sqlite",
-    "z": "d06125bea8b69b46",
-    "mydb": "7027da6459c89aef",
-    "sqlquery": "prepared",
-    "sql": "SELECT timestamp, bpm, alerte\nFROM mesures\nWHERE timestamp >= $limite\nORDER BY timestamp ASC;",
-    "name": "SQLite - Lecture",
-    "x": 840,
-    "y": 560,
-    "wires": [
-      [
-        "fc483d19c65c0bcd"
-      ]
-    ]
-  },
-  {
-    "id": "da88c98d7d74c110",
+    "id": "ee9d7aef0dc64abd",
     "type": "inject",
-    "z": "d06125bea8b69b46",
-    "name": "Chargement historique",
+    "z": "ba2dfd33836f4569",
+    "name": "Vidage ECG 1 s",
     "props": [
       {
         "p": "payload"
@@ -349,106 +315,288 @@
         "vt": "str"
       }
     ],
-    "repeat": "",
+    "repeat": "1",
     "crontab": "",
-    "once": true,
-    "onceDelay": "2",
-    "topic": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "archive-flush",
     "payload": "",
     "payloadType": "date",
-    "x": 540,
-    "y": 500,
+    "x": 300,
+    "y": 420,
     "wires": [
       [
-        "08f9467aba8fdee7"
+        "26e1bc2e452b40e0"
       ]
     ]
   },
   {
-    "id": "2152cb1c248b1d81",
+    "id": "4b1605b2c61f447b",
+    "type": "sqlite",
+    "z": "ba2dfd33836f4569",
+    "mydb": "551afb4e47974d60",
+    "sqlquery": "prepared",
+    "sql": "INSERT OR REPLACE INTO mesures_v2(timestamp,bpm,alerte,flags) VALUES ($timestamp,$bpm,$alerte,$flags);",
+    "name": "SQLite - Historique V2",
+    "x": 950,
+    "y": 500,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "6339320cb85342a4",
+    "type": "function",
+    "z": "ba2dfd33836f4569",
+    "name": "Archive BPM et alertes V2",
+    "func": "if(msg.topic!==\"status\")return null;\nconst p=msg.payload;\nif(!p||!Number.isInteger(p.alerte)||p.alerte<0||p.alerte>5||!Number.isFinite(p.timestamp))return null;\nconst prev=context.get(\"prev\"); const t=p.timestamp;\n// Un point toutes les dix secondes, plus chaque changement d'etat.\nif(prev && t>=prev.t && t-prev.t<10000 && prev.alert===p.alerte && prev.valid===(p.bpm!=null))return null;\nconst bpm=Number.isFinite(p.bpm)&&p.bpm>0?p.bpm:null;\ncontext.set(\"prev\",{t,alert:p.alerte,valid:bpm!==null});\nreturn {params:{$timestamp:t,$bpm:bpm,$alerte:p.alerte,$flags:p.flags}};\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 690,
+    "y": 500,
+    "wires": [
+      [
+        "4b1605b2c61f447b"
+      ]
+    ]
+  },
+  {
+    "id": "276c7680c81445a8",
+    "type": "function",
+    "z": "ba2dfd33836f4569",
+    "name": "Resultat historique",
+    "func": "const h=msg.history;if(!h)return null;\nreturn {_client:msg._client,topic:\"history-result\",payload:{\n request:h.request,start:h.start,end:h.end,segments:h.segments,missing:h.missing,corrupt:h.corrupt,\n bpm:Array.isArray(msg.payload)?msg.payload:[],dbError:!!msg.error\n}};\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1210,
+    "y": 880,
+    "wires": [
+      [
+        "0b3c0e11f8184c96"
+      ]
+    ]
+  },
+  {
+    "id": "7d754e896a4d4ea2",
+    "type": "sqlite",
+    "z": "ba2dfd33836f4569",
+    "mydb": "551afb4e47974d60",
+    "sqlquery": "prepared",
+    "sql": "SELECT timestamp,bpm,alerte,flags FROM mesures_v2 WHERE timestamp >= $start AND timestamp <= $end ORDER BY timestamp;",
+    "name": "SQLite - Periode historique",
+    "x": 950,
+    "y": 880,
+    "wires": [
+      [
+        "276c7680c81445a8"
+      ]
+    ]
+  },
+  {
+    "id": "ebc949f57ecc467d",
+    "type": "file in",
+    "z": "ba2dfd33836f4569",
+    "name": "Lecture fichier ECG",
+    "filename": "filename",
+    "filenameType": "msg",
+    "format": "",
+    "chunk": false,
+    "sendError": false,
+    "encoding": "none",
+    "allProps": true,
+    "x": 950,
+    "y": 720,
+    "wires": [
+      [
+        "fc157af34b334cb2"
+      ]
+    ]
+  },
+  {
+    "id": "fc157af34b334cb2",
+    "type": "function",
+    "z": "ba2dfd33836f4569",
+    "name": "Decoder ECG et suite",
+    "func": "const h=msg.history;if(!h)return null;\nconst buf=msg.payload;\nif(msg.error)h.missing.push(msg.filename.split(\"/\").pop());\nelse if(Buffer.isBuffer(buf)){\n // Recherche du marqueur pour resynchronisation en cas de fin d'ecriture tronquee.\n let off=0;\n while(off+88<=buf.length){\n  if(buf.toString(\"ascii\",off,off+4)!==\"LPE2\"){off++;h.corrupt++;continue;}\n  const t=buf.readDoubleLE(off+4),first=buf.readUInt32LE(off+12);\n  if(!Number.isFinite(t)||t<0||t>Date.now()+60000){off++;h.corrupt++;continue;}\n  if(t+100>=h.start && t<=h.end){\n   const samples=[];for(let i=0;i<36;i++)samples.push(buf.readUInt16LE(off+16+2*i));\n   if(samples.every(v=>v<=1023))h.segments.push({t,first,samples});else h.corrupt++;\n  }\n  off+=88;\n }\n}\ndelete msg.error;delete msg.payload;\nh.index++;\nif(h.index<h.files.length){msg.filename=h.files[h.index];return [msg,null];}\nh.segments.sort((a,b)=>a.t-b.t);\nmsg.params={$start:h.start,$end:h.end};\nreturn [null,msg];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1210,
+    "y": 720,
+    "wires": [
+      [
+        "ebc949f57ecc467d"
+      ],
+      [
+        "7d754e896a4d4ea2"
+      ]
+    ]
+  },
+  {
+    "id": "7f300101ca614267",
+    "type": "function",
+    "z": "ba2dfd33836f4569",
+    "name": "Valider periode historique",
+    "func": "if(msg.topic!==\"history-request\"||!msg.payload)return null;\nconst {start,end,request}=msg.payload;\nif(typeof request!==\"string\"||request.length>80||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||\n start<0||end<=start||end-start>120000||end>Date.now()+60000){\n return [null,{_client:msg._client,topic:\"history-result\",payload:{request,error:\"Période invalide : maximum 120 secondes par tracé.\"}}];\n}\nconst files=[];\nfor(let h=Math.floor((start-100)/3600000)*3600000;h<=end;h+=3600000){\n const hour=new Date(h).toISOString().slice(0,13).replace(\"T\",\"-\");\n files.push(\"__LORAPULSE_ECG_DIR__/\"+hour+\".lpe\");\n}\nmsg.history={start,end,request,files,index:0,segments:[],missing:[],corrupt:0};\nmsg.filename=files[0];return [msg,null];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 620,
+    "y": 720,
+    "wires": [
+      [
+        "ebc949f57ecc467d"
+      ],
+      [
+        "0b3c0e11f8184c96"
+      ]
+    ]
+  },
+  {
+    "id": "23370d8a16234323",
+    "type": "catch",
+    "z": "ba2dfd33836f4569",
+    "name": "Fichier absent / lecture",
+    "scope": [
+      "ebc949f57ecc467d"
+    ],
+    "uncaught": false,
+    "x": 950,
+    "y": 780,
+    "wires": [
+      [
+        "fc157af34b334cb2"
+      ]
+    ]
+  },
+  {
+    "id": "67906fce92324680",
+    "type": "catch",
+    "z": "ba2dfd33836f4569",
+    "name": "Erreur SQLite lecture",
+    "scope": [
+      "7d754e896a4d4ea2"
+    ],
+    "uncaught": false,
+    "x": 950,
+    "y": 940,
+    "wires": [
+      [
+        "276c7680c81445a8"
+      ]
+    ]
+  },
+  {
+    "id": "49aebfccc914423a",
+    "type": "debug",
+    "z": "ba2dfd33836f4569",
+    "name": "Erreurs stockage V2",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "error",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1240,
+    "y": 500,
+    "wires": []
+  },
+  {
+    "id": "1230acd782c04923",
+    "type": "catch",
+    "z": "ba2dfd33836f4569",
+    "name": "Erreurs ecriture",
+    "scope": [
+      "c94248321e0c4252",
+      "4b1605b2c61f447b"
+    ],
+    "uncaught": false,
+    "x": 950,
+    "y": 560,
+    "wires": [
+      [
+        "49aebfccc914423a"
+      ]
+    ]
+  },
+  {
+    "id": "b9e4567af7d74808",
+    "type": "debug",
+    "z": "ba2dfd33836f4569",
+    "name": "Retention V2 - Erreurs",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1210,
+    "y": 660,
+    "wires": []
+  },
+  {
+    "id": "dce7f040965349e8",
+    "type": "exec",
+    "z": "ba2dfd33836f4569",
+    "command": "/usr/bin/python3 __LORAPULSE_RETENTION_SCRIPT__",
+    "addpay": false,
+    "append": "",
+    "useSpawn": "false",
+    "timer": "30",
+    "winHide": false,
+    "oldrc": false,
+    "name": "Nettoyage 7 jours V2",
+    "x": 950,
+    "y": 620,
+    "wires": [
+      [],
+      [
+        "b9e4567af7d74808"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "f8ecad98c0ce4738",
     "type": "inject",
-    "z": "d06125bea8b69b46",
-    "name": "Nettoyage périodique",
+    "z": "ba2dfd33836f4569",
+    "name": "Retention - toutes les heures",
     "props": [
       {
         "p": "payload"
-      },
-      {
-        "p": "topic",
-        "vt": "str"
       }
     ],
     "repeat": "3600",
     "crontab": "",
     "once": true,
-    "onceDelay": "5",
+    "onceDelay": 60,
     "topic": "",
     "payload": "",
     "payloadType": "date",
-    "x": 400,
-    "y": 640,
+    "x": 620,
+    "y": 620,
     "wires": [
       [
-        "b0636d41134234e2"
+        "dce7f040965349e8"
       ]
-    ]
-  },
-  {
-    "id": "b0636d41134234e2",
-    "type": "function",
-    "z": "d06125bea8b69b46",
-    "name": "Suppression anciennes mesures",
-    "func": "msg.params = {\n    $limite: Date.now() - 86400000\n};\n\nreturn msg;",
-    "outputs": 1,
-    "timeout": 0,
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 410,
-    "y": 700,
-    "wires": [
-      [
-        "a96e8f9237a9d418"
-      ]
-    ]
-  },
-  {
-    "id": "a96e8f9237a9d418",
-    "type": "sqlite",
-    "z": "d06125bea8b69b46",
-    "mydb": "7027da6459c89aef",
-    "sqlquery": "prepared",
-    "sql": "DELETE FROM mesures\nWHERE timestamp < $limite;",
-    "name": "SQLite - Nettoyage",
-    "x": 410,
-    "y": 780,
-    "wires": [
-      []
-    ]
-  },
-  {
-    "id": "8461a5f95695c86f",
-    "type": "ui-template",
-    "z": "d06125bea8b69b46",
-    "group": "",
-    "page": "",
-    "ui": "f1359fb310f6cc31",
-    "name": "Entête LoRaPulse",
-    "order": 0,
-    "width": 0,
-    "height": 0,
-    "head": "",
-    "format": "<template>\n\n    <Teleport\n        v-if=\"headerReady\"\n        to=\"#app-bar-title\"\n    >\n\n        <div class=\"lp-local-header\">\n            LoRaPulse\n        </div>\n\n    </Teleport>\n\n</template>\n\n<script>\nexport default {\n\n    data() {\n        return {\n            headerReady: false,\n            observer: null,\n            refreshTimer: null\n        };\n    },\n\n    methods: {\n\n        refreshHeader() {\n\n            this.headerReady = Boolean(\n                document.querySelector(\"#app-bar-title\")\n            );\n\n        }\n\n    },\n\n    mounted() {\n\n        this.refreshHeader();\n\n        // Détecter la création du bandeau Dashboard 2\n\n        this.observer = new MutationObserver(() => {\n            this.refreshHeader();\n        });\n\n        this.observer.observe(document.body, {\n            childList: true,\n            subtree: true\n        });\n\n        // Vérification supplémentaire\n\n        this.refreshTimer = setInterval(() => {\n            this.refreshHeader();\n        }, 500);\n\n    },\n\n    beforeUnmount() {\n\n        if (this.observer) {\n            this.observer.disconnect();\n        }\n\n        clearInterval(this.refreshTimer);\n\n    }\n\n};\n</script>\n\n<style>\n\n#app-bar-title {\n    display: flex !important;\n    align-items: center !important;\n    justify-content: center !important;\n    flex: 1 !important;\n    margin: 0 !important;\n    overflow: visible !important;\n}\n\n/* Masquer le titre original uniquement\n   lorsque notre titre est disponible */\n\n#app-bar-title:has(.lp-local-header)\n    > :not(.lp-local-header) {\n\n    display: none !important;\n\n}\n\n/* Logo LoRaPulse */\n\n.lp-local-header {\n\n    display: flex;\n    align-items: center;\n    justify-content: center;\n\n    width: 100%;\n\n    color: #19C37D;\n\n    font-size: 30px;\n    font-weight: 900;\n    letter-spacing: 1px;\n\n    line-height: 1.2;\n    white-space: nowrap;\n\n}\n\n@media (max-width: 700px) {\n\n    .lp-local-header {\n        font-size: 24px;\n    }\n\n}\n\n</style>",
-    "storeOutMessages": true,
-    "passthru": false,
-    "resendOnRefresh": true,
-    "templateScope": "widget:ui",
-    "className": "",
-    "x": 390,
-    "y": 420,
-    "wires": [
-      []
     ]
   }
 ]

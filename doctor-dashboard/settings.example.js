@@ -17,7 +17,7 @@ function requiredEnv(name) {
 
 process.env.LORAPULSE_DB_PATH = path.resolve(
     __dirname,
-    process.env.LORAPULSE_DB_PATH || "../database/holter.db"
+    process.env.LORAPULSE_DB_PATH || "./database/holter.db"
 );
 
 const SESSION_SECRET = requiredEnv("LORAPULSE_SESSION_SECRET");
@@ -34,6 +34,8 @@ if (!/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(ADMIN_PASSWORD_HASH)) {
 
 const auth = require("./lorapulse/auth");
 const admin = require("./lorapulse/admin");
+const lpConfig = require("./lorapulse/holter-config");
+const loginGuard = require("./lorapulse/login-guard");
 
 const SESSION_DURATION =
     8 * 60 * 60 * 1000;
@@ -698,10 +700,17 @@ module.exports = {
                     const password =
                         String(form.password || "");
 
-                    const user = await auth.authenticate(
-                        username,
-                        password
-                    );
+                    res.setHeader("Cache-Control", "no-store");
+                    const attempt = loginGuard.reserve(req.socket?.remoteAddress, username);
+                    if (!attempt.allowed) {
+                        res.setHeader("Retry-After", String(attempt.retryAfter));
+                        return res.status(429).type("html").send(
+                            loginPage("Trop de tentatives de connexion. Réessayez dans " +
+                                attempt.retryAfter + " seconde(s).")
+                        );
+                    }
+                    const user = await auth.authenticate(username, password);
+                    if (user) loginGuard.success(attempt);
 
                     if (!user) {
 
@@ -787,11 +796,54 @@ module.exports = {
 
                 req.holterUser = user;
 
+                // Route configuration : authentification et contrôle patient côté serveur.
+                if (route === "/api/patient/config" || route.startsWith("/api/patient/config/")) {
+                    res.setHeader("Cache-Control", "no-store");
+                    return await lpConfig.handle(req, res, user);
+                }
+
                 res.setHeader(
                     "Cache-Control",
                     "no-store"
                 );
 
+                // =========================================
+                // API INFORMATIONS RADIO PATIENT
+                // =========================================
+
+                if (route === "/api/patient/radio" && method === "GET") {
+
+                    const patientId = String(req.query?.patient || "");
+
+                    if (
+                        !patientId ||
+                        !user.patients.includes(patientId)
+                    ) {
+                        return res.status(404).json({
+                            error: "Patient introuvable"
+                        });
+                    }
+
+                    const mesure = await auth.get(`
+        SELECT
+            m.rssi,
+            m.snr,
+            m.timestamp
+        FROM mesures m
+        JOIN patients p
+            ON p.patient_id = m.patient_id
+        WHERE m.patient_id = ?
+            AND p.actif = 1
+        ORDER BY m.timestamp DESC, m.id DESC
+        LIMIT 1
+    `, [patientId]);
+
+                    return res.json({
+                        rssi: mesure?.rssi ?? null,
+                        snr: mesure?.snr ?? null,
+                        timestamp: mesure?.timestamp ?? null
+                    });
+                }
 
                 // =========================================
                 // API /ME
@@ -911,6 +963,7 @@ module.exports = {
                 }
 
                 socket.holterUser = user;
+                lpConfig.bindSocket(socket, session);
 
                 next();
 
@@ -927,7 +980,6 @@ module.exports = {
             }
         }
     },
-
 
     diagnostics: {
 
@@ -1036,7 +1088,7 @@ module.exports = {
 
 
     functionGlobalContext: {
-
+        lorapulseConfig: lpConfig
     },
 
 

@@ -1,11 +1,10 @@
-# Démonstration proposée
+# Déroulé de démonstration
 
-1. Mettre le firmware en mode local, démarrer PicoECG-Sim et choisir le profil à 72 BPM. Montrer le cœur vert et l'actualisation des mesures.
-2. Passer au profil 150 BPM pendant au moins une minute : vérifier la confirmation d'alerte haute après environ 10 secondes, puis le point moyen dans l'historique.
-3. Revenir au profil normal, puis passer à 36 BPM et observer l'alerte basse. Revenir à la normale.
-4. Arrêter le simulateur : l'interface locale doit signaler l'absence de mesure. Redémarrer Node-RED et vérifier que l'historique SQLite reste disponible.
-5. Sur le serveur, se connecter comme SuperMedecin, injecter le message fictif de découverte Holter ou utiliser un vrai uplink si TTN est opérationnel. Vérifier le badge « À configurer », nommer le nouveau patient, créer un médecin et lui affecter le patient.
-6. Se connecter avec le médecin et vérifier sa liste, sa fiche et la navigation temporelle. Contrôler que la route d'administration directe est refusée.
-7. Montrer les graphiques et la séparation des trois flux Node-RED. Expliquer les limitations, notamment la sécurité WebSocket non finalisée.
+1. Brancher uniquement le simulateur ECG à la carte, puis l'Arduino à la Raspberry Pi. Démarrer le runtime local et ouvrir Surveillance. Charger les profils synthétiques 72, 150, 36 et 18 BPM ; attendre la confirmation expérimentale et observer BPM, RR, tracé, signalements et compteurs de pertes.
+2. Ouvrir Historique local, demander 60 secondes, parcourir l'enregistrement. La conservation vise sept jours ; pendant la démonstration, utiliser les données récemment capturées.
+3. Démarrer le serveur médecin : les trois simulations se remplissent au fil du temps. Avec SuperMedecin créer/affecter au besoin les comptes DrSilanus et Fabrice. Tester la séparation des accès (Fabrice ne voit aucun patient ; DrSilanus les 3 simulations).
+4. Ouvrir une simulation ; parcourir historique et signalements, modifier les paramètres, observer l'acquittement et le journal. Ce test n'envoie aucun downlink réel.
+5. Si une passerelle est disponible : réactiver le radio après configuration privée des clés et du décodeur TTN ; attendre join et uplink ; vérifier découverte, finalisation/affectation, RSSI/SNR. Envoyer une configuration, attendre ACK, contrôler le paramétrage effectif. Un simple état connecté MQTT ne prouve pas une liaison radio.
+6. Montrer les protections : connexion, droits distincts, limitation de tentatives sur un identifiant fictif et MQTT TLS. Ne pas afficher les clés, hashes ni mots de passe.
 
-Ce scénario est une procédure de test, pas une preuve que chaque étape a été validée sur toute nouvelle installation.
+En l'absence de passerelle, présenter clairement les scenarios simulés comme tels ; ne pas annoncer un downlink réel validé. Le firmware peut rester en mode radio off pour les essais locaux.

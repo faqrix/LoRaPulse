@@ -49,3 +49,11 @@ Thumbs.db
 # Local runtime
 .runtime/
 settings-review*.js
+
+# ECG / données et sauvegardes privées
+*.lpe
+*credential-secret*
+*session-secret*
+backup*/
+*.db-shm
+*.db-wal

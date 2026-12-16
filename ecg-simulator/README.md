@@ -16,6 +16,6 @@ Connecter le Pico, sélectionner son port COM, ouvrir un fichier CSV de `profile
 | `ECG_normal_72BPM.csv` | 72 | État normal avec légère variation |
 | `ECG_alerte_haute_150BPM.csv` | 150 | Alerte haute |
 | `ECG_alerte_basse_36BPM.csv` | 36 | Alerte basse |
-| `ECG_alerte_basse_18BPM.csv` | 18 | Test hors plage, RR rejeté par le firmware actuel |
+| `ECG_alerte_basse_18BPM.csv` | 18 | Test de fréquence très basse (V2) |
 
 Les valeurs sont des cibles de simulation ; les BPM mesurés dépendent du seuil ADC et de la restitution analogique. Aucun enregistrement clinique n'est inclus.

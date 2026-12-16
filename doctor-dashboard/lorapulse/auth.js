@@ -9,10 +9,7 @@ const os = require("os");
 // =====================================================
 
 const DB_PATH = process.env.LORAPULSE_DB_PATH ||
-    path.join(
-        os.homedir(),
-        "unbutus/M2/AMS_IOT/database/holter.db"
-    );
+    path.join(__dirname, "../database/holter.db");
 
 const db = new sqlite3.Database(
     DB_PATH,
@@ -78,7 +75,6 @@ async function getPatients(user) {
 
             WHERE a.utilisateur_id = ?
             AND p.actif = 1
-            AND p.configure = 1
         `, [user.id]);
 
     }

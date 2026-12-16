@@ -1,6 +1,6 @@
-# Serveur médecin et administration
+# Médecin et administration
 
-Les trois onglets Node-RED sont `Accès Médecin`, `Acquisition LoRaWAN` et `Administration`. Les deux modules `lorapulse/auth.js` et `lorapulse/admin.js` utilisent la même base que les flows.
+Quatre onglets Node-RED : Accès Médecin, Acquisition LoRaWAN, Administration, Configuration LoRaWAN V2. Une seule base SQLite partagée par les flows et les modules d'authentification/configuration.
 
 ## Installation isolée
 
@@ -9,39 +9,51 @@ bash doctor-dashboard/install.sh
 node-red --userDir "$HOME/.local/share/lorapulse/doctor-dashboard" --settings "$HOME/.local/share/lorapulse/doctor-dashboard/settings.js"
 ```
 
-L'installateur charge trois patients de démonstration, crée `SuperMedecin`, génère deux secrets aléatoires et enregistre uniquement des hashes bcrypt. Le fichier `.env` est privé et ne doit pas être publié. Le modèle `settings.example.js` refuse de démarrer sans secrets. Il contient le formulaire de connexion et les middlewares HTTP/WebSocket. Le compte `admin` de l'éditeur est distinct du super-médecin.
+L'installateur crée le compte applicatif **SuperMedecin** et l'éditeur **admin**, avec deux mots de passe choisis à l'installation, ainsi que des secrets aléatoires. Il crée trois patients de simulation, sans mesures. Les Inject génèrent des mesures lorsque Node-RED fonctionne. Ne pas confondre les comptes Node-RED et les comptes applicatifs.
 
 - Éditeur : `http://127.0.0.1:1880/`
-- Connexion : `http://127.0.0.1:1880/dashboard/login`
+- Login : `http://127.0.0.1:1880/dashboard/login`
 - Administration : `/dashboard/admin`
-- Liste médicale : `/dashboard/patients`
+- Patients : `/dashboard/patients`
 - Fiche : `/dashboard/patient?patient=<patient_id>`
 
-Créer un médecin depuis l'administration, lui attribuer un mot de passe d'au moins 12 caractères, puis sélectionner les patients affectés. Se reconnecter avec ce compte pour tester son accès.
+Depuis l'administration, créer les comptes `DrSilanus` et `Fabrice` avec des mots de passe individuels (au moins 12 caractères), attribuer les trois simulations à DrSilanus et laisser Fabrice sans patient. Le SuperMedecin voit tous les patients actifs. Le dépôt ne contient pas les comptes de l'installation existante et ne préconfigure pas le vrai Holter.
+
+## Simulation
+
+Un scénario par appareil, avec rythme stable, fréquence élevée, fréquence basse puis RR irréguliers/absence de pic/signal inexploitable. Les trois Inject sont déclenchés automatiquement et toutes les 5 s ; le temps interne des scénarios est accéléré x20. Les timestamps archivés sont les instants réels de réception. Les changements de paramètres simulés alimentent les prochaines émissions après acquittement simulé. Aucun MQTT sortant pour ces appareils.
 
 ## MQTT réel (facultatif)
 
-Le dépôt désactive le node MQTT et configure son port à 8883, mais ne contient aucun identifiant TTN. Pour activer la réception sur une installation de test :
+1. Dans TTN, affecter le [décodeur V2](../lorawan/payload-decoder.js) aux uplinks. Préparer l'identifiant d'application et la clé API MQTT disposant des droits nécessaires aux uplinks et aux downlinks.
+2. Arrêter **le runtime de test** puis adapter ses topics et sa liste d'appareils autorisés à recevoir une configuration (remplacer les exemples) :
 
-1. Dans la console TTN, définir le décodeur uplink fourni dans `lorawan/` et générer une clé API MQTT avec les droits nécessaires à la lecture des uplinks de l'application.
-2. Dans l'éditeur Node-RED, onglet Acquisition LoRaWAN, ouvrir le broker et renseigner le serveur de votre cluster, port 8883, identifiant MQTT de l'application et clé API. Activer TLS avec validation du certificat serveur (ne pas désactiver la vérification). Activer la connexion automatique.
-3. Configurer le topic `v3/<application-id>@ttn/devices/+/up` ; adapter le suffixe tenant si nécessaire. Activer le node MQTT, déployer et vérifier la réception.
-4. Ne jamais copier `flows_cred.json` dans Git.
+```bash
+python3 scripts/configure-ttn.py --application exemple-application --device exemple-holter
+```
 
-Cette configuration TLS doit être validée sur le matériel et le réseau utilisés. Hors ligne, le node Inject `Test découverte Holter (simulation)` permet de tester l'enregistrement automatique d'un dispositif fictif sans TTN.
+3. Relancer le runtime. Dans l'éditeur Node-RED, ouvrir le broker TTN, renseigner serveur du cluster (EU1 dans ce projet), port TLS 8883, identifiant MQTT `<application-id>@ttn` et la clé API comme mot de passe. Conserver la validation du certificat. Déployer pour enregistrer les credentials chiffrés. Arrêter de nouveau le runtime.
+4. Relancer la commande précédente avec `--enable`, recommencer avec chaque `--device` souhaité et le même identifiant d'application, puis redémarrer. Les abonnements aux uplinks et événements downlink ainsi que la publication sont maintenant actifs.
+5. Le vrai Holter doit émettre un premier uplink valide : il est découvert avec `configure=0`. L'administrateur lui donne un nom, finalise sa fiche et l'affecte au médecin. La liste des appareils autorisés au downlink peut être adaptée par le script (Node-RED arrêté).
+
+Le dossier `lorapulse/holter-config-options.json` du runtime configure les appareils réels : ceux qui ne sont pas dans la liste sont volontairement non configurables. Ne jamais publier les identifiants privés ni les credentials. Les downlinks sont validés seulement au retour de l'ACK applicatif correspondant ; les événements TTN queued/sent ne prouvent pas l'application sur le Holter.
 
 ## API
 
-Toutes les routes sont sous `/dashboard`. Les opérations d'administration sont réservées au rôle admin par middleware serveur. Les POST JSON d'administration requièrent l'en-tête `X-LoRaPulse-Request: admin`.
+Routes relatives à `/dashboard` :
 
 | Route | Méthode | Fonction |
 |---|---|---|
-| `/api/me` | GET | Utilisateur connecté et patients autorisés |
-| `/api/admin/doctors` | GET / POST | Liste / création médecins |
-| `/api/admin/doctors/update` | POST | Identifiant et état du compte |
-| `/api/admin/doctors/password` | POST | Nouveau mot de passe |
-| `/api/admin/doctors/assignments` | POST | Affectations |
-| `/api/admin/patients` | GET / POST | Liste / création patients |
-| `/api/admin/patients/update` | POST | Modification et configuration |
+| /api/me | GET | Utilisateur authentifié |
+| /api/patient/radio | GET | RSSI/SNR du patient autorisé |
+| /api/patient/config | GET/POST | Configuration et journal |
+| /api/patient/config/simulate | POST | ACK simulé uniquement |
+| /api/patient/config/cancel | POST | Annulation selon état |
+| /api/admin/doctors | GET/POST | Liste et création des médecins |
+| /api/admin/doctors/update | POST | Compte |
+| /api/admin/doctors/password | POST | Mot de passe |
+| /api/admin/doctors/assignments | POST | Affectations |
+| /api/admin/patients | GET/POST | Liste et création de patients |
+| /api/admin/patients/update | POST | Modification/finalisation |
 
-Le prototype est lié à localhost par défaut. Ne pas exposer l'application à Internet : les droits HTTP ne suffisent pas à sécuriser les événements et les données de widgets Dashboard 2. Voir [limitations](../docs/limitations.md).
+Les opérations d'écriture utilisent les en-têtes attendus par les modules serveur (admin ou config-v2). Les sessions sont revérifiées notamment sur la configuration et les requêtes des widgets. Voir les limites de sécurité dans [docs/limitations.md](../docs/limitations.md).

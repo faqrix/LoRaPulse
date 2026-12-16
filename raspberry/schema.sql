@@ -1,5 +1,9 @@
-CREATE TABLE IF NOT EXISTS mesures (
+PRAGMA foreign_keys=ON;
+
+CREATE TABLE mesures (
     timestamp INTEGER PRIMARY KEY,
     bpm REAL NOT NULL,
     alerte INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE mesures_v2(timestamp INTEGER PRIMARY KEY,bpm REAL,alerte INTEGER NOT NULL CHECK(alerte BETWEEN 0 AND 5),flags INTEGER NOT NULL);

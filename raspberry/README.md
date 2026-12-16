@@ -1,25 +1,33 @@
-# Raspberry Pi — interface locale
+# Raspberry Pi — surveillance locale
 
-Matériel testé dans le projet : Raspberry Pi 2 Model B, Arduino/The Things Uno relié par USB. SQLite stocke une moyenne par minute ; le graphique lit les dernières 24 heures et un nettoyage est déclenché toutes les heures.
+Surveillance et historique ECG, sans commande de configuration dans l'interface patient. Le câble USB transmet les blocs ADC, les événements RR/BPM et l'état du Holter.
 
-## Installation
+## Installation isolée
 
 ```bash
+ls -l /dev/serial/by-id/
 bash raspberry/install.sh
 node-red --userDir "$HOME/.local/share/lorapulse/raspberry" --settings "$HOME/.local/share/lorapulse/raspberry/settings.js"
 ```
 
-Le script installe les modules Dashboard, Serial, SQLite et bcryptjs (ce dernier sert à créer le hash du mot de passe de l'éditeur). Si la compilation native échoue sur ARM, vérifier la compatibilité des versions Node.js/OS et les outils de compilation disponibles ; ne pas relancer indéfiniment sur une carte SD présentant des erreurs d'E/S.
-
-Dans l'éditeur Node-RED, vérifier le node Serial `ttyACM0`, port `/dev/ttyACM0` (ou adapter), 115200, séparateur LF, chaîne texte. Vérifier les permissions série (groupe dialout sur les distributions concernées). Le parser reçoit par exemple `724,0`.
-
-Interface : `http://127.0.0.1:1880/dashboard/page1`. Si l'écran est sur un autre ordinateur, sur un LAN de démonstration isolé seulement, modifier `LORAPULSE_UI_HOST=0.0.0.0` dans le `.env` du runtime puis redémarrer. L'éditeur est protégé par le compte `admin`, mais l'interface locale ne requiert pas d'authentification ; ne pas y utiliser de données réelles. Changer les mots de passe système par défaut.
-
-## Vérification de la persistance
+Si le port diffère :
 
 ```bash
-sqlite3 -header -column "$HOME/.local/share/lorapulse/raspberry/database/holter.db" \
- 'SELECT datetime(timestamp/1000,"unixepoch","localtime") AS date,bpm,alerte FROM mesures ORDER BY timestamp DESC LIMIT 10;'
+LORAPULSE_SERIAL_PORT=/dev/ttyACM0 bash raspberry/install.sh
 ```
 
-Après arrêt et redémarrage de Node-RED, l'inject initial recharge les mesures enregistrées. Les moyennes incomplètes, encore en RAM, ne survivent pas au redémarrage.
+Par défaut : `/dev/serial/by-id/usb-Arduino_LLC_Arduino_Leonardo-if00`. Vérifier les droits du compte Linux sur le périphérique (groupe dialout), puis rouvrir sa session si nécessaire.
+
+Le dashboard est lié à localhost par défaut. Sur un LAN de démonstration isolé seulement, modifier `LORAPULSE_UI_HOST=0.0.0.0` dans le `.env` du runtime et redémarrer. Cela expose aussi le port Node-RED ; l'éditeur est authentifié mais le dashboard de lecture n'a pas d'authentification.
+
+- Éditeur : `http://IP_RASPBERRY:1880/` (admin)
+- Direct : `http://IP_RASPBERRY:1880/dashboard/surveillance`
+- Historique : `http://IP_RASPBERRY:1880/dashboard/historique-v2`
+
+Le programme utilise une base vide `database/holter.db` et crée les fichiers d'enregistrement dans `ecg/`. Les fichiers LPE2 sont des blocs de 88 octets (36 valeurs ADC 16 bits et en-tête). À 10 blocs/s, environ 76 Mo/jour, soit 532 Mo/semaine hors SQLite. Rétention horaire : suppression des fichiers entièrement hors de la fenêtre de sept jours et des mesures V2 anciennes. Le script ne supprime pas la table V1. Pour tester la rétention sans supprimer de données :
+
+```bash
+python3 "$HOME/.local/share/lorapulse/raspberry/retention_v2.py" --dry-run
+```
+
+Les compteurs de pertes sont cumulatifs depuis le dernier redémarrage Arduino. Vérifier leur évolution, pas uniquement leur valeur absolue. Un ECG affiché ne garantit pas la capture sans pertes.
